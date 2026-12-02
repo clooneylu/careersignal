@@ -1364,3 +1364,8 @@ Sources: [WARN dataset (APProjects, Hugging Face)](https://huggingface.co/datase
 - No AWS keys are stored in GitHub: the deploy job assumes the role `careersignal-github-deploy` through OIDC (`infra/github-oidc.yaml`). The role trusts only this repository's `main` branch and may only push to the app ECR repo and update the app service.
 - The only repository secret is `AWS_DEPLOY_ROLE_ARN` (a role address, not a credential).
 - Note: after the first pipeline deploy, the running task definition's image is the commit SHA, not the `ImageTag` parameter of `infra/app-stack.yaml`; `ImageTag` only matters for the first bootstrap.
+
+## Data model (ER diagrams)
+
+See [docs/er_diagram.md](docs/er_diagram.md): conceptual model, logical model (tables, keys, grain) and the Neo4j graph model.
+Team database roles (`team_dev`, `team_read`) are described in [docs/cost_iam_teardown.md](docs/cost_iam_teardown.md).

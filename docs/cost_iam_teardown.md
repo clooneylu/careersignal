@@ -123,3 +123,16 @@ Teardown: `aws cloudformation delete-stack --stack-name careersignal-app --regio
 
 `data_catalog` (MySQL) lists 12 datasets with owner, source URL, license, refresh policy, last accessed, sensitivity, retention and PII handling.
 Definitions are in `scripts/10_catalog.py`; it runs at the end of every daily and monthly refresh and is shown on the app's "Data and sources" tab.
+
+## Team access (roles created 2026-12-02, `scripts/11_team_access.py`)
+
+| Role / user | Privileges on `careersignal.*` | For |
+|---|---|---|
+| `team_dev` (role) | SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP | teammates who change data or tables |
+| `team_read` (role) | SELECT | reviewers, graders |
+| `etl_rw` (service) | SELECT, INSERT, UPDATE, DELETE | refresh job |
+| `app_ro` (service) | SELECT | Streamlit app |
+| `admin` | everything | owner only, never shared |
+
+Per-person users are created with `python 11_team_access.py alice:team_dev bob:team_read` (generated passwords are printed once). Nobody gets `admin`.
+Because the database is private, teammates cannot connect from a laptop. To grant access: temporarily set public access to Yes and add their IP /32 to the RDS security group, then undo it.
