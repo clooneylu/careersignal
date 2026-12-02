@@ -1,0 +1,189 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  CareerSignal observability: SNS email alerts, CloudWatch alarms (app health, errors, refresh job, source freshness,
+  database), log metric filters, and one dashboard. Teardown: delete this stack.
+Parameters:
+  AlertEmail:           {Type: String, Description: 'Receives alarm emails (must confirm the SNS subscription)'}
+  LoadBalancerFullName: {Type: String, Description: 'e.g. app/careersignal-app/6747e6e3043aa293'}
+  TargetGroupFullName:  {Type: String, Description: 'e.g. targetgroup/career-Targe-XXXX/9ecf...'}
+  DbInstanceId:         {Type: String, Default: careersignal-db}
+
+Resources:
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties: {TopicName: careersignal-alerts}
+  AlertSub:
+    Type: AWS::SNS::Subscription
+    Properties: {TopicArn: !Ref Alerts, Protocol: email, Endpoint: !Ref AlertEmail}
+
+  # ---------- log metric filters (refresh job writes these lines, see scripts/refresh.py) ----------
+  RefreshFailFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: /ecs/careersignal-refresh
+      FilterPattern: '"[refresh] FAIL"'
+      MetricTransformations: [{MetricNamespace: CareerSignal, MetricName: RefreshStepFailed, MetricValue: '1', DefaultValue: 0}]
+  RefreshOkFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: /ecs/careersignal-refresh
+      FilterPattern: '"failed steps: none"'
+      MetricTransformations: [{MetricNamespace: CareerSignal, MetricName: RefreshJobSucceeded, MetricValue: '1'}]
+  StaleSourceFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: /ecs/careersignal-refresh
+      FilterPattern: '"SOURCE LOOKS STALE"'
+      MetricTransformations: [{MetricNamespace: CareerSignal, MetricName: WarnSourceStale, MetricValue: '1'}]
+  AppErrorFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: /ecs/careersignal-app
+      FilterPattern: '?Traceback ?Exception'
+      MetricTransformations: [{MetricNamespace: CareerSignal, MetricName: AppErrors, MetricValue: '1', DefaultValue: 0}]
+
+  # ---------- alarms ----------
+  NoHealthyAppAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: careersignal-app-no-healthy-task
+      AlarmDescription: The load balancer has no healthy app task (the site is down).
+      Namespace: AWS/ApplicationELB
+      MetricName: HealthyHostCount
+      Dimensions: [{Name: TargetGroup, Value: !Ref TargetGroupFullName}, {Name: LoadBalancer, Value: !Ref LoadBalancerFullName}]
+      Statistic: Minimum
+      Period: 60
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 3
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
+  App5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: careersignal-app-5xx
+      AlarmDescription: The app returned 5 or more server errors in 5 minutes.
+      Namespace: AWS/ApplicationELB
+      MetricName: HTTPCode_Target_5XX_Count
+      Dimensions: [{Name: LoadBalancer, Value: !Ref LoadBalancerFullName}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  AppCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: careersignal-app-high-cpu
+      Namespace: AWS/ECS
+      MetricName: CPUUtilization
+      Dimensions: [{Name: ClusterName, Value: careersignal-app}, {Name: ServiceName, Value: careersignal-app}]
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 85
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  RefreshFailedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: careersignal-refresh-step-failed
+      AlarmDescription: A step of the scheduled data refresh failed (see /ecs/careersignal-refresh logs).
+      Namespace: CareerSignal
+      MetricName: RefreshStepFailed
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  RefreshMissingAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: careersignal-refresh-not-running
+      AlarmDescription: No refresh job finished successfully in the last 26 hours.
+      Namespace: CareerSignal
+      MetricName: RefreshJobSucceeded
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 26
+      DatapointsToAlarm: 26
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref Alerts]
+  StaleSourceAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: careersignal-warn-source-stale
+      AlarmDescription: The WARN upstream mirror has not published new records for more than 3 days.
+      Namespace: CareerSignal
+      MetricName: WarnSourceStale
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  DbStorageAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: careersignal-db-low-storage
+      Namespace: AWS/RDS
+      MetricName: FreeStorageSpace
+      Dimensions: [{Name: DBInstanceIdentifier, Value: !Ref DbInstanceId}]
+      Statistic: Minimum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 2000000000
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  DbCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: careersignal-db-high-cpu
+      Namespace: AWS/RDS
+      MetricName: CPUUtilization
+      Dimensions: [{Name: DBInstanceIdentifier, Value: !Ref DbInstanceId}]
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: careersignal
+      DashboardBody: !Sub |
+        {"widgets":[
+          {"type":"metric","x":0,"y":0,"width":8,"height":6,"properties":{"title":"App requests and 5xx","region":"${AWS::Region}","stat":"Sum","period":300,
+            "metrics":[["AWS/ApplicationELB","RequestCount","LoadBalancer","${LoadBalancerFullName}"],[".","HTTPCode_Target_5XX_Count",".","."]]}},
+          {"type":"metric","x":8,"y":0,"width":8,"height":6,"properties":{"title":"Healthy app tasks","region":"${AWS::Region}","stat":"Minimum","period":60,
+            "metrics":[["AWS/ApplicationELB","HealthyHostCount","TargetGroup","${TargetGroupFullName}","LoadBalancer","${LoadBalancerFullName}"]]}},
+          {"type":"metric","x":16,"y":0,"width":8,"height":6,"properties":{"title":"Response time (avg, s)","region":"${AWS::Region}","stat":"Average","period":300,
+            "metrics":[["AWS/ApplicationELB","TargetResponseTime","LoadBalancer","${LoadBalancerFullName}"]]}},
+          {"type":"metric","x":0,"y":6,"width":8,"height":6,"properties":{"title":"App CPU and memory (%)","region":"${AWS::Region}","stat":"Average","period":300,
+            "metrics":[["AWS/ECS","CPUUtilization","ClusterName","careersignal-app","ServiceName","careersignal-app"],[".","MemoryUtilization",".",".",".","."]]}},
+          {"type":"metric","x":8,"y":6,"width":8,"height":6,"properties":{"title":"Database CPU (%) and connections","region":"${AWS::Region}","stat":"Average","period":300,
+            "metrics":[["AWS/RDS","CPUUtilization","DBInstanceIdentifier","${DbInstanceId}"],[".","DatabaseConnections",".","."]]}},
+          {"type":"metric","x":16,"y":6,"width":8,"height":6,"properties":{"title":"Refresh job: successes, failed steps, stale source","region":"${AWS::Region}","stat":"Sum","period":3600,
+            "metrics":[["CareerSignal","RefreshJobSucceeded"],[".","RefreshStepFailed"],[".","WarnSourceStale"]]}},
+          {"type":"log","x":0,"y":12,"width":24,"height":6,"properties":{"title":"Latest refresh log lines","region":"${AWS::Region}",
+            "query":"SOURCE '/ecs/careersignal-refresh' | fields @timestamp, @message | filter @message like /\\[refresh\\]|\\[freshness\\]/ | sort @timestamp desc | limit 30","view":"table"}}
+        ]}
+
+Outputs:
+  AlertTopicArn: {Value: !Ref Alerts}
+  DashboardUrl:  {Value: !Sub 'https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=careersignal'}

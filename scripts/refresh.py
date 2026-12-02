@@ -1,6 +1,6 @@
 """Scheduled refresh entrypoint (runs in a container on ECS Fargate, triggered by EventBridge Scheduler).
 
-Usage:  python refresh.py daily | warn | indeed | bls | monthly
+Usage:  python refresh.py daily | warn | indeed | bls | monthly | catalog
 
   daily    WARN layoffs, then Indeed postings index (cheap, idempotent, safe to run every day)
   monthly  BLS JOLTS
@@ -45,8 +45,9 @@ JOBS = {
                ("load indeed", lambda: load("08_load_indeed"))],
     "bls":    [("ingest bls", lambda: ingest("bls")), ("load fact_jolts", lambda: load("05_load_jolts"))],
 }
-JOBS["daily"] = JOBS["warn"] + JOBS["indeed"]
-JOBS["monthly"] = JOBS["bls"]
+JOBS["catalog"] = [("data catalog", lambda: load("10_catalog"))]
+JOBS["daily"] = JOBS["warn"] + JOBS["indeed"] + JOBS["catalog"]
+JOBS["monthly"] = JOBS["bls"] + JOBS["catalog"]
 
 
 def main():

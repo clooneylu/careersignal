@@ -99,3 +99,27 @@ Known gaps: HTTP only (no domain, so no certificate); the task has a public IP (
 
 Ship a new version: build `--platform linux/arm64 --provenance=false`, push to the `careersignal-app` ECR repo with a new tag, redeploy with `ImageTag=<tag>`.
 Teardown: `aws cloudformation delete-stack --stack-name careersignal-app --region us-east-2` (ECR is emptied on delete); then `aws ssm delete-parameters --names /careersignal/APP_DB_PASSWORD /careersignal/NEO4J_PASSWORD`.
+
+## Observability (stack `careersignal-monitoring`, infra/monitoring-stack.yaml)
+
+- **Logs:** `/ecs/careersignal-app` and `/ecs/careersignal-refresh` (30-day retention). The refresh job prints `[refresh] OK/FAIL`, `[freshness] ...` and a final `failed steps:` line.
+- **Dashboard:** CloudWatch dashboard `careersignal` (requests and 5xx, healthy tasks, response time, app CPU/memory, database CPU/connections, refresh job counts, latest refresh log lines).
+- **Alarms (email through SNS topic `careersignal-alerts`; the subscriber must click the confirmation link):**
+
+| Alarm | Fires when |
+|---|---|
+| careersignal-app-no-healthy-task | no healthy app task for 3 minutes (site down) |
+| careersignal-app-5xx | 5 or more server errors in 5 minutes |
+| careersignal-app-high-cpu | app CPU above 85% for 15 minutes |
+| careersignal-refresh-step-failed | any refresh step logs FAIL |
+| careersignal-refresh-not-running | no refresh job succeeded in 26 hours (missing data counts as breaching) |
+| careersignal-warn-source-stale | the WARN upstream mirror is more than 3 days old (currently true: expected to be in ALARM) |
+| careersignal-db-low-storage / high-cpu | under 2 GB free, or CPU above 80% for 15 minutes |
+
+- Cost: alarms about $0.10 each beyond the 10 free; dashboard free for the first 3; metric filters and SNS email are negligible. Roughly $0.50 per month.
+- Teardown: `aws cloudformation delete-stack --stack-name careersignal-monitoring --region us-east-2`.
+
+## Data catalog
+
+`data_catalog` (MySQL) lists 12 datasets with owner, source URL, license, refresh policy, last accessed, sensitivity, retention and PII handling.
+Definitions are in `scripts/10_catalog.py`; it runs at the end of every daily and monthly refresh and is shown on the app's "Data and sources" tab.

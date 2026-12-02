@@ -209,6 +209,10 @@ with tab_data:
                      FROM fact_layoff""").iloc[0]
     st.write(f"Newest WARN notice date in the database: **{fresh.newest_notice}** "
              f"({int(fresh.rows_):,} notices loaded). If this is old, the upstream mirror has stopped updating.")
+    st.subheader("Data catalog")
+    st.dataframe(query("""SELECT dataset_name, owner, license, refresh_policy, last_accessed, sensitivity,
+                                 retention, pii_handling, source_url FROM data_catalog ORDER BY dataset_name"""),
+                 width="stretch", hide_index=True)
     st.subheader("Latest pipeline runs")
     st.dataframe(query("""SELECT source_name, layer, started_at, finished_at, rows_in, rows_passed,
                                  rows_rejected, status FROM etl_run_log ORDER BY run_id DESC LIMIT 15"""),
