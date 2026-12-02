@@ -1,0 +1,174 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  CareerSignal Streamlit app on ECS Fargate (ARM64) behind an Application Load Balancer.
+  Reads MySQL (RDS) with a SELECT-only user and Neo4j Aura. Teardown: delete this stack (see docs/cost_iam_teardown.md).
+
+Parameters:
+  VpcId:             {Type: 'AWS::EC2::VPC::Id'}
+  SubnetIds:         {Type: 'List<AWS::EC2::Subnet::Id>', Description: 'Public subnets in 2+ AZs'}
+  DbSecurityGroupId: {Type: 'AWS::EC2::SecurityGroup::Id'}
+  DbHost:            {Type: String}
+  AppDbUser:         {Type: String, Default: app_ro}
+  Neo4jUri:          {Type: String}
+  Neo4jUser:         {Type: String}
+  ImageTag:          {Type: String, Default: v1}
+  DesiredCount:      {Type: Number, Default: 1, Description: 'Set 0 to stop the app and its Fargate cost'}
+
+Resources:
+  Repo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: careersignal-app
+      EmptyOnDelete: true
+      ImageScanningConfiguration: {ScanOnPush: true}
+      LifecyclePolicy:
+        LifecyclePolicyText: '{"rules":[{"rulePriority":1,"description":"keep last 5","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},"action":{"type":"expire"}}]}'
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: /ecs/careersignal-app, RetentionInDays: 30}
+
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties: {ClusterName: careersignal-app}
+
+  # ---------- network: internet -> ALB:80 -> app:8501 -> RDS:3306 ----------
+  AlbSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: careersignal ALB (HTTP from the internet)
+      VpcId: !Ref VpcId
+      SecurityGroupIngress: [{IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}]
+  AppSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: careersignal app tasks (only the ALB may connect)
+      VpcId: !Ref VpcId
+      SecurityGroupIngress: [{IpProtocol: tcp, FromPort: 8501, ToPort: 8501, SourceSecurityGroupId: !Ref AlbSg}]
+  DbIngressFromApp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref DbSecurityGroupId
+      IpProtocol: tcp
+      FromPort: 3306
+      ToPort: 3306
+      SourceSecurityGroupId: !Ref AppSg
+      Description: careersignal app
+
+  # ---------- IAM ----------
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: 'sts:AssumeRole'}]
+      ManagedPolicyArns: ['arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy']
+      Policies:
+        - PolicyName: read-app-secrets
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: 'ssm:GetParameters'
+                Resource:
+                  - !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/careersignal/APP_DB_PASSWORD'
+                  - !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/careersignal/NEO4J_PASSWORD'
+              - Effect: Allow
+                Action: 'kms:Decrypt'
+                Resource: '*'
+                Condition: {StringEquals: {'kms:ViaService': !Sub 'ssm.${AWS::Region}.amazonaws.com'}}
+  TaskRole:                  # the app's own code needs no AWS API access at all
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: 'sts:AssumeRole'}]
+
+  # ---------- load balancer ----------
+  Alb:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: careersignal-app
+      Scheme: internet-facing
+      Type: application
+      Subnets: !Ref SubnetIds
+      SecurityGroups: [!Ref AlbSg]
+  TargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref VpcId
+      Protocol: HTTP
+      Port: 8501
+      TargetType: ip
+      HealthCheckPath: /_stcore/health
+      HealthCheckIntervalSeconds: 30
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+      TargetGroupAttributes: [{Key: deregistration_delay.timeout_seconds, Value: '30'}]
+  Listener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref Alb
+      Port: 80
+      Protocol: HTTP
+      DefaultActions: [{Type: forward, TargetGroupArn: !Ref TargetGroup}]
+
+  # ---------- the app ----------
+  TaskDef:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: careersignal-app
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '512'
+      Memory: '1024'
+      RuntimePlatform: {CpuArchitecture: ARM64, OperatingSystemFamily: LINUX}
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt TaskRole.Arn
+      ContainerDefinitions:
+        - Name: app
+          Image: !Sub '${Repo.RepositoryUri}:${ImageTag}'
+          Essential: true
+          PortMappings: [{ContainerPort: 8501}]
+          Environment:
+            - {Name: DB_HOST, Value: !Ref DbHost}
+            - {Name: DB_PORT, Value: '3306'}
+            - {Name: DB_NAME, Value: careersignal}
+            - {Name: APP_DB_USER, Value: !Ref AppDbUser}
+            - {Name: NEO4J_URI, Value: !Ref Neo4jUri}
+            - {Name: NEO4J_USER, Value: !Ref Neo4jUser}
+          Secrets:
+            - {Name: APP_DB_PASSWORD, ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/careersignal/APP_DB_PASSWORD'}
+            - {Name: NEO4J_PASSWORD, ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/careersignal/NEO4J_PASSWORD'}
+          LogConfiguration:
+            LogDriver: awslogs
+            Options: {awslogs-group: !Ref LogGroup, awslogs-region: !Ref 'AWS::Region', awslogs-stream-prefix: app}
+          HealthCheck:
+            Command: ['CMD-SHELL', "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8501/_stcore/health').read()==b'ok' else 1)\""]
+            Interval: 30
+            Timeout: 5
+            Retries: 3
+            StartPeriod: 30
+  Service:
+    Type: AWS::ECS::Service
+    DependsOn: Listener
+    Properties:
+      ServiceName: careersignal-app
+      Cluster: !Ref Cluster
+      LaunchType: FARGATE
+      DesiredCount: !Ref DesiredCount
+      TaskDefinition: !Ref TaskDef
+      HealthCheckGracePeriodSeconds: 60
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 100
+        MaximumPercent: 200
+        DeploymentCircuitBreaker: {Enable: true, Rollback: true}
+      NetworkConfiguration:
+        AwsvpcConfiguration: {Subnets: !Ref SubnetIds, SecurityGroups: [!Ref AppSg], AssignPublicIp: ENABLED}
+      LoadBalancers: [{ContainerName: app, ContainerPort: 8501, TargetGroupArn: !Ref TargetGroup}]
+
+Outputs:
+  AppUrl:        {Value: !Sub 'http://${Alb.DNSName}'}
+  RepositoryUri: {Value: !GetAtt Repo.RepositoryUri}
+  ClusterName:   {Value: !Ref Cluster}
+  ServiceName:   {Value: !GetAtt Service.Name}

@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+data/
+scripts/data/
+__pycache__/
+.venv/
+.claude/
+*.zip
+Neo4j-*.txt
+.pytest_cache/

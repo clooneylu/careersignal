@@ -1,0 +1,12 @@
+.venv
+.env
+.env.*
+!.env.example
+.git
+**/__pycache__
+scripts/data
+*.zip
+*.md
+docs
+tests
+app/.streamlit/secrets.toml

@@ -1,0 +1,46 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Lets GitHub Actions in ONE repository deploy the CareerSignal app without stored AWS keys (OIDC).
+  The role can only push to the app's ECR repo and roll the app's ECS service.
+Parameters:
+  GitHubRepo: {Type: String, Description: 'owner/name, e.g. alice/careersignal'}
+Resources:
+  Provider:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: careersignal-github-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Federated: !Ref Provider}
+            Action: 'sts:AssumeRoleWithWebIdentity'
+            Condition:
+              StringEquals: {'token.actions.githubusercontent.com:aud': sts.amazonaws.com,
+                             'token.actions.githubusercontent.com:sub': !Sub 'repo:${GitHubRepo}:ref:refs/heads/main'}
+      Policies:
+        - PolicyName: deploy-app
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: 'ecr:GetAuthorizationToken', Resource: '*'}
+              - Effect: Allow
+                Action: [ecr:BatchCheckLayerAvailability, ecr:InitiateLayerUpload, ecr:UploadLayerPart,
+                         ecr:CompleteLayerUpload, ecr:PutImage, ecr:BatchGetImage]
+                Resource: !Sub 'arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/careersignal-app'
+              - {Effect: Allow, Action: ['ecs:DescribeTaskDefinition', 'ecs:RegisterTaskDefinition'], Resource: '*'}
+              - Effect: Allow
+                Action: ['ecs:UpdateService', 'ecs:DescribeServices']
+                Resource: !Sub 'arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:service/careersignal-app/careersignal-app'
+              - Effect: Allow
+                Action: 'iam:PassRole'
+                Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:role/careersignal-app-*'
+                Condition: {StringEquals: {'iam:PassedToService': ecs-tasks.amazonaws.com}}
+Outputs:
+  DeployRoleArn: {Value: !GetAtt DeployRole.Arn}

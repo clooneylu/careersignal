@@ -1,0 +1,180 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  CareerSignal scheduled data refresh. EventBridge Scheduler starts a Fargate task (ARM64) that runs
+  scripts/refresh.py inside the VPC, so RDS never has to be reachable from the internet or from GitHub runners.
+  Teardown: aws cloudformation delete-stack --stack-name careersignal-refresh (see docs/cost_iam_teardown.md).
+
+Parameters:
+  VpcId:             {Type: 'AWS::EC2::VPC::Id'}
+  SubnetIds:         {Type: 'List<AWS::EC2::Subnet::Id>', Description: Public subnets (task needs internet to reach the data sources)}
+  DbSecurityGroupId: {Type: 'AWS::EC2::SecurityGroup::Id', Description: Security group attached to the RDS instance}
+  DbHost:            {Type: String}
+  DbUser:            {Type: String, Default: etl_rw}
+  WarnCsvUrl:        {Type: String}
+  ImageTag:          {Type: String, Default: v1}
+  DailyCron:         {Type: String, Default: 'cron(17 6 * * ? *)',  Description: 'UTC. WARN + Indeed'}
+  MonthlyCron:       {Type: String, Default: 'cron(47 7 2 * ? *)', Description: 'UTC, 2nd of month. BLS JOLTS'}
+
+Resources:
+  # ---------- storage ----------
+  Repo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: careersignal-refresh
+      EmptyOnDelete: true
+      ImageScanningConfiguration: {ScanOnPush: true}
+      LifecyclePolicy:
+        LifecyclePolicyText: '{"rules":[{"rulePriority":1,"description":"keep last 5","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},"action":{"type":"expire"}}]}'
+
+  Lake:                      # bronze/silver mirror: raw files kept with their .meta.json (license, URL, hash)
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub careersignal-lake-${AWS::AccountId}
+      PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration: [{ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}}]
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: /ecs/careersignal-refresh, RetentionInDays: 30}
+
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties: {ClusterName: careersignal}
+
+  # ---------- network: task may reach RDS (3306) and nothing may reach the task ----------
+  TaskSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: careersignal refresh task (no inbound)
+      VpcId: !Ref VpcId
+  DbIngressFromTask:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref DbSecurityGroupId
+      IpProtocol: tcp
+      FromPort: 3306
+      ToPort: 3306
+      SourceSecurityGroupId: !Ref TaskSg
+      Description: careersignal refresh task
+
+  # ---------- IAM (least privilege) ----------
+  ExecutionRole:             # lets ECS pull the image, write logs, and read the two secrets
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: 'sts:AssumeRole'}]
+      ManagedPolicyArns: ['arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy']
+      Policies:
+        - PolicyName: read-careersignal-secrets
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: 'ssm:GetParameters', Resource: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/careersignal/*'}
+              - Effect: Allow
+                Action: 'kms:Decrypt'
+                Resource: '*'
+                Condition: {StringEquals: {'kms:ViaService': !Sub 'ssm.${AWS::Region}.amazonaws.com'}}
+
+  TaskRole:                  # what the job's own code may do: write to the lake bucket, nothing else
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: 'sts:AssumeRole'}]
+      Policies:
+        - PolicyName: write-lake
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement: [{Effect: Allow, Action: ['s3:PutObject'], Resource: !Sub '${Lake.Arn}/*'}]
+
+  SchedulerRole:             # lets EventBridge Scheduler start exactly this task definition
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: scheduler.amazonaws.com}, Action: 'sts:AssumeRole'}]
+      Policies:
+        - PolicyName: run-refresh-task
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: 'ecs:RunTask', Resource: !Sub 'arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/careersignal-refresh:*'}
+              - {Effect: Allow, Action: 'iam:PassRole', Resource: [!GetAtt ExecutionRole.Arn, !GetAtt TaskRole.Arn]}
+
+  # ---------- the job ----------
+  TaskDef:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: careersignal-refresh
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '512'
+      Memory: '1024'
+      RuntimePlatform: {CpuArchitecture: ARM64, OperatingSystemFamily: LINUX}
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt TaskRole.Arn
+      ContainerDefinitions:
+        - Name: refresh
+          Image: !Sub '${Repo.RepositoryUri}:${ImageTag}'
+          Essential: true
+          Environment:
+            - {Name: DB_HOST, Value: !Ref DbHost}
+            - {Name: DB_PORT, Value: '3306'}
+            - {Name: DB_NAME, Value: careersignal}
+            - {Name: DB_USER, Value: !Ref DbUser}
+            - {Name: WARN_CSV_URL, Value: !Ref WarnCsvUrl}
+            - {Name: S3_BUCKET, Value: !Ref Lake}
+            - {Name: AWS_DEFAULT_REGION, Value: !Ref 'AWS::Region'}
+          Secrets:
+            - {Name: DB_PASSWORD, ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/careersignal/DB_PASSWORD'}
+            - {Name: BLS_API_KEY, ValueFrom: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/careersignal/BLS_API_KEY'}
+          LogConfiguration:
+            LogDriver: awslogs
+            Options: {awslogs-group: !Ref LogGroup, awslogs-region: !Ref 'AWS::Region', awslogs-stream-prefix: refresh}
+
+  # ---------- schedules (EventBridge Scheduler) ----------
+  DailySchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: careersignal-refresh-daily
+      Description: WARN layoffs + Indeed postings index (idempotent)
+      ScheduleExpression: !Ref DailyCron
+      ScheduleExpressionTimezone: UTC
+      FlexibleTimeWindow: {Mode: 'OFF'}
+      Target:
+        Arn: !GetAtt Cluster.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"containerOverrides":[{"name":"refresh","command":["daily"]}]}'
+        RetryPolicy: {MaximumRetryAttempts: 2}
+        EcsParameters:
+          TaskDefinitionArn: !Ref TaskDef
+          LaunchType: FARGATE
+          NetworkConfiguration:
+            AwsvpcConfiguration: {Subnets: !Ref SubnetIds, SecurityGroups: [!Ref TaskSg], AssignPublicIp: ENABLED}
+
+  MonthlySchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: careersignal-refresh-monthly
+      Description: BLS JOLTS
+      ScheduleExpression: !Ref MonthlyCron
+      ScheduleExpressionTimezone: UTC
+      FlexibleTimeWindow: {Mode: 'OFF'}
+      Target:
+        Arn: !GetAtt Cluster.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"containerOverrides":[{"name":"refresh","command":["monthly"]}]}'
+        RetryPolicy: {MaximumRetryAttempts: 2}
+        EcsParameters:
+          TaskDefinitionArn: !Ref TaskDef
+          LaunchType: FARGATE
+          NetworkConfiguration:
+            AwsvpcConfiguration: {Subnets: !Ref SubnetIds, SecurityGroups: [!Ref TaskSg], AssignPublicIp: ENABLED}
+
+Outputs:
+  RepositoryUri: {Value: !GetAtt Repo.RepositoryUri}
+  LakeBucket:    {Value: !Ref Lake}
+  ClusterName:   {Value: !Ref Cluster}
+  TaskSecurityGroup: {Value: !Ref TaskSg}

@@ -1,0 +1,9 @@
+streamlit==1.50.0
+altair==5.5.0
+pandas==2.3.3
+numpy==2.0.2
+pyarrow==21.0.0
+SQLAlchemy==2.0.57
+PyMySQL==1.2.3
+cryptography==50.0.2
+neo4j==5.28.8

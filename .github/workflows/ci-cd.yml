@@ -1,0 +1,70 @@
+name: ci-cd
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write        # lets the deploy job get short-lived AWS credentials (no stored keys)
+
+env:
+  AWS_REGION: us-east-2
+  ECR_REPOSITORY: careersignal-app
+  ECS_CLUSTER: careersignal-app
+  ECS_SERVICE: careersignal-app
+  TASK_FAMILY: careersignal-app
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements.lock}
+      - run: pip install -r requirements.lock -r app/requirements.lock pytest
+      - run: python -m pytest tests -q
+      - name: Build app image (does not push)
+        run: docker build -f Dockerfile.app -t careersignal-app:ci .
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency: deploy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and push (ARM64, tagged with the commit)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.app
+          platforms: linux/arm64
+          provenance: false
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+      - name: Roll out the new image
+        run: |
+          IMAGE="${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}"
+          aws ecs describe-task-definition --task-definition "$TASK_FAMILY" --query taskDefinition > td.json
+          python3 - "$IMAGE" <<'PY'
+          import json, sys
+          td = json.load(open("td.json"))
+          td["containerDefinitions"][0]["image"] = sys.argv[1]
+          keep = ["family", "taskRoleArn", "executionRoleArn", "networkMode", "containerDefinitions",
+                  "requiresCompatibilities", "cpu", "memory", "runtimePlatform"]
+          json.dump({k: td[k] for k in keep if k in td}, open("new-td.json", "w"))
+          PY
+          ARN=$(aws ecs register-task-definition --cli-input-json file://new-td.json --query taskDefinition.taskDefinitionArn --output text)
+          aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" --task-definition "$ARN" > /dev/null
+          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
+          echo "Deployed $IMAGE"
