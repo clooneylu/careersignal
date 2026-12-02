@@ -15,7 +15,7 @@ COMPANY = ["company", "company_name", "employer", "employer_name"]
 STATE = ["state", "state_abbr"]
 NOTICE = ["notice_date", "received_date", "date_received"]
 EFFECTIVE = ["effective_date", "layoff_date", "layoff_start_date"]
-EMPLOYEES = ["employees_affected", "workers_affected", "number_of_workers", "employees", "jobs_affected"]
+EMPLOYEES = ["employees_affected", "workers_affected", "number_of_workers", "workers", "employees", "jobs_affected"]
 NTYPE = ["notice_type", "type", "layoff_type"]
 
 NAME_TO_ABBR = {s.name.lower(): s.abbr for s in list(us.states.STATES) + [us.states.DC]}
@@ -84,9 +84,33 @@ def transform(raw):
     return dq_split(df, rules)
 
 
+def topup_rows():
+    """Notices from the live top-up file that are newer than the main mirror's last update.
+    Cutting at the mirror's newest first_seen date avoids counting the same notice twice
+    (the two files spell some employer names differently, so exact de-duplication would miss them)."""
+    main_df = pd.read_csv(latest_bronze("warn", "*.csv"), dtype=str, usecols=["first_seen"])
+    cutoff = pd.to_datetime(main_df["first_seen"], errors="coerce", utc=True).max().tz_localize(None).normalize()
+    try:
+        nc = pd.read_csv(latest_bronze("warn_nc", "*.csv"), dtype=str)
+    except FileNotFoundError:
+        return nc_empty()
+    d = pd.to_datetime(nc["notice_date"], errors="coerce")
+    return nc[d > cutoff]
+
+
+def nc_empty():
+    return pd.DataFrame(columns=["employer", "state", "notice_date", "effective_date", "workers", "layoff_type"])
+
+
 def main():
     raw = pd.read_csv(latest_bronze("warn", "*.csv"), dtype=str)
+    top = topup_rows()
+    print(f"top-up rows after mirror cutoff: {len(top)}")
     good, rejects = transform(raw)
+    if len(top):
+        g2, r2 = transform(top)
+        good = pd.concat([good, g2], ignore_index=True)
+        rejects = pd.concat([rejects, r2], ignore_index=True)
     write_silver("fact_layoff", good)
 
     eng = get_engine()
@@ -109,9 +133,9 @@ def main():
                employees_affected, notice_type)
             VALUES (:co, :st, :dk, :ik, :nd, :ed, :emp, :nt)""", rows)
         log_rejects(conn, run, "fact_layoff", rejects)
-        finish_run(conn, run, len(raw), len(good), len(rejects))
+        finish_run(conn, run, len(raw) + len(top), len(good), len(rejects))
     mapped = good["industry_code"].notna().mean() * 100 if len(good) else 0
-    print(f"fact_layoff: {len(raw)} in, {len(good)} passed, {len(rejects)} rejected; "
+    print(f"fact_layoff: {len(raw) + len(top)} in, {len(good)} passed, {len(rejects)} rejected; "
           f"{mapped:.0f}% mapped to an industry")
 
 

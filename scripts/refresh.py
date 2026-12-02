@@ -18,7 +18,7 @@ import pandas as pd
 
 from common import latest_bronze
 
-STALE_AFTER_DAYS = 3
+STALE_AFTER_DAYS = 7      # states post irregularly (weekends, holidays)
 
 
 def ingest(action):
@@ -30,16 +30,18 @@ def load(module):
 
 
 def check_warn_freshness():
-    """The WARN mirror claims daily rebuilds; report honestly how old its newest record is."""
-    df = pd.read_csv(latest_bronze("warn", "*.csv"), dtype=str, usecols=["first_seen"])
-    newest = pd.to_datetime(df["first_seen"], errors="coerce", utc=True).max()
-    age = (pd.Timestamp.now(tz="UTC") - newest).days
+    """Report how old the newest WARN notice is. Uses the live top-up file (the main mirror is frozen)."""
+    df = pd.read_csv(latest_bronze("warn_nc", "*.csv"), dtype=str, usecols=["notice_date"])
+    d = pd.to_datetime(df["notice_date"], errors="coerce")
+    newest = d[d <= pd.Timestamp.now()].max()
+    age = (pd.Timestamp.now() - newest).days
     flag = "OK" if age <= STALE_AFTER_DAYS else "WARNING: SOURCE LOOKS STALE"
-    print(f"[freshness] WARN newest first_seen={newest:%Y-%m-%d}, age={age} days -> {flag}", flush=True)
+    print(f"[freshness] WARN newest notice_date={newest:%Y-%m-%d}, age={age} days -> {flag}", flush=True)
 
 
 JOBS = {
-    "warn":   [("ingest warn", lambda: ingest("warn")), ("freshness", check_warn_freshness),
+    "warn":   [("ingest warn", lambda: ingest("warn")), ("ingest warn top-up", lambda: ingest("warn_nc")),
+               ("freshness", check_warn_freshness),
                ("load fact_layoff", lambda: load("04_load_warn"))],
     "indeed": [("ingest indeed", lambda: ingest("indeed")),
                ("load indeed", lambda: load("08_load_indeed"))],

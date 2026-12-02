@@ -26,6 +26,14 @@ def warn():
     print("saved", p)
 
 
+def warn_nc():
+    """Top-up source: NextChapter's live WARN file (CC BY 4.0, rebuilt from state portals, 2024-12 onward).
+    The Hugging Face mirror above stopped updating on 2026-09-25; this file fills the gap after it."""
+    url = os.getenv("WARN_TOPUP_URL", "https://launchyournextchapter.com/data/layoffs.csv")
+    p = download("warn_nc", url, "layoffs.csv", "CC BY 4.0 (attribute 'NextChapter layoff tracker')", "daily")
+    print("saved", p)
+
+
 def econ():
     for i, url in enumerate(need("ECON_CSV_URLS").split(","), 1):
         url = url.strip()
@@ -76,7 +84,7 @@ def indeed():
         print("saved", p)
 
 
-ACTIONS = {"warn": warn, "econ": econ, "onet": onet, "bls": bls, "indeed": indeed}
+ACTIONS = {"warn": warn, "warn_nc": warn_nc, "econ": econ, "onet": onet, "bls": bls, "indeed": indeed}
 
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "all"

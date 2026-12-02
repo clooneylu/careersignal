@@ -64,8 +64,7 @@ docker build --platform linux/arm64 --provenance=false -t <RepositoryUri>:v2 . &
 aws cloudformation deploy ... --parameter-overrides ImageTag=v2 ...   # (same parameters as the first deploy)
 ```
 
-Data freshness caveats the demo must state: the WARN mirror on Hugging Face stopped updating on 2026-09-25, so the daily
-job currently re-loads an unchanged file (the log line `[freshness] ... WARNING: SOURCE LOOKS STALE` says so). Indeed's
+Data freshness (fixed 2026-12-02): the WARN mirror on Hugging Face stopped updating on 2026-09-25, so the daily job also downloads NextChapter's live WARN file (CC BY 4.0, 48 states, notices from 2024-12) and loads only notices newer than the mirror's last update (no double counting). The log line `[freshness] WARN newest notice_date=... -> OK` now measures that live file; a stale warning fires after 7 days without a new notice. Layoffs counted from 2026-09-25 onward come from the live file, whose industry mapping is the same keyword guess. Indeed's
 index is daily data but published weekly. BLS JOLTS is monthly.
 
 ## Teardown (after grading)
@@ -113,7 +112,7 @@ Teardown: `aws cloudformation delete-stack --stack-name careersignal-app --regio
 | careersignal-app-high-cpu | app CPU above 85% for 15 minutes |
 | careersignal-refresh-step-failed | any refresh step logs FAIL |
 | careersignal-refresh-not-running | no refresh job succeeded in 26 hours (missing data counts as breaching) |
-| careersignal-warn-source-stale | the WARN upstream mirror is more than 3 days old (currently true: expected to be in ALARM) |
+| careersignal-warn-source-stale | the WARN upstream mirror is more than 7 days old (now OK after the live top-up source was added) |
 | careersignal-db-low-storage / high-cpu | under 2 GB free, or CPU above 80% for 15 minutes |
 
 - Cost: alarms about $0.10 each beyond the 10 free; dashboard free for the first 3; metric filters and SNS email are negligible. Roughly $0.50 per month.
