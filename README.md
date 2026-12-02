@@ -1357,3 +1357,10 @@ Sources: [WARN dataset (APProjects, Hugging Face)](https://huggingface.co/datase
 - Local dev: `docker run -d --name cs-neo4j -p 127.0.0.1:17687:7687 -e NEO4J_AUTH=neo4j/<password> neo4j:5.26-community`; `.env` holds `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`. Then `python scripts/09_load_graph.py`.
 - Caveat: only 33 broad skills, so many occupations tie on overlap. Overlap is similarity of skill requirements, not evidence that a move is feasible or that jobs exist.
 - Production host: Neo4j AuraDB Free (`neo4j+s://` URI in `.env`; local dev container values kept as `LOCAL_NEO4J_*`). Aura Free pauses after 3 days idle and is deleted after 30 days unused: open the app or the Aura console before the demo to make sure it is running.
+
+## Addendum: CI/CD (GitHub Actions)
+
+- `.github/workflows/ci-cd.yml`: every push/PR runs the tests (`pytest tests`) and builds the app image; a push to `main` that passes then builds an ARM64 image tagged with the commit SHA, pushes it to ECR and rolls the ECS service, waiting until it is stable.
+- No AWS keys are stored in GitHub: the deploy job assumes the role `careersignal-github-deploy` through OIDC (`infra/github-oidc.yaml`). The role trusts only this repository's `main` branch and may only push to the app ECR repo and update the app service.
+- The only repository secret is `AWS_DEPLOY_ROLE_ARN` (a role address, not a credential).
+- Note: after the first pipeline deploy, the running task definition's image is the commit SHA, not the `ImageTag` parameter of `infra/app-stack.yaml`; `ImageTag` only matters for the first bootstrap.
