@@ -28,10 +28,10 @@ The wrapper (`scripts/refresh.py`) prints a source-freshness line and exits non-
 | Scheduler role | `ecs:RunTask` on this task definition family, `iam:PassRole` on the two roles above | Start exactly this task. |
 | Task security group | No inbound rules; RDS SG gets one inbound rule: 3306 from the task SG | Nothing can connect to the task; only the task can reach the DB by SG. |
 
-Known gaps (honest list): the RDS instance is still `PubliclyAccessible=Yes` with a /32 rule for the developer laptop
-(development only; set it to No before the final demo once the Streamlit app runs in the VPC). The task runs in a
+Network (updated 2026-12-02): the RDS instance is `PubliclyAccessible=No`. Its security group accepts port 3306 only from the refresh task SG and the app SG; the laptop rule was removed. To work from a laptop again (Workbench, local scripts), temporarily set public access to Yes and add a /32 rule, then undo it.
+Known gaps (honest list): The task runs in a
 public subnet with a public IP so it can reach the data sources without a NAT gateway (a NAT would add about $32/month).
-The admin DB password was exposed in earlier screenshots and still has to be rotated.
+The admin DB password was rotated on 2026-12-02 (the new value is only in the local `.env`); the `etl_rw` and `app_ro` passwords are separate and unchanged.
 
 ## Cost (estimates from published rates, not from a bill: check the AWS Pricing Calculator)
 
