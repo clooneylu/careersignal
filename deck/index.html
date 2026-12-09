@@ -209,8 +209,8 @@ body.show-notes .notes{display:block}
 <main class="deck-stage" id="deckStage">
 <canvas id="bgfx" width="1920" height="1080"></canvas>
 
-<!-- ================= 01 TITLE (0:15) ================= -->
-<section class="slide s-title active" data-time="0:15" data-theme="dark">
+<!-- ================= 01 TITLE (0:20) ================= -->
+<section class="slide s-title active" data-time="0:20" data-theme="dark">
   <div class="kicker reveal"><i></i><b>Cloud Native Data Engineering</b> Final Project</div>
   <h1 class="reveal" data-split>Career<span>Signal</span></h1>
   <p class="sub reveal">Where AI is reshaping jobs, and where layoffs and hiring are moving.</p>
@@ -219,11 +219,11 @@ body.show-notes .notes{display:block}
     <path d="M0 370 C90 350 140 330 230 335 S350 380 440 340 S560 250 650 270 S760 350 850 300 S940 220 1000 230" stroke="#F3EEE3" opacity=".45"/>
   </svg>
   <div class="meta reveal">TEAM · <span class="fill">Name 1, Name 2, Name 3</span><br>UNIVERSITY OF CHICAGO · DECEMBER 2026</div>
-  <aside class="notes-src">Say: live data product, deployed on AWS, open it in a minute. 15 seconds, then move on.</aside>
+  <aside class="notes-src">Say: we built a live data product, deployed on AWS, that you can open right now. 20 seconds, then move on.</aside>
 </section>
 
-<!-- ================= 02 PROBLEM (0:35) ================= -->
-<section class="slide" data-time="0:35">
+<!-- ================= 02 PROBLEM (0:50) ================= -->
+<section class="slide" data-time="0:50">
   <div class="kicker reveal"><i></i><b>02</b> The problem</div>
   <h2 class="reveal">Everyone is asking where <em>AI</em> is hitting jobs.</h2>
   <div class="cols reveal" style="grid-template-columns:1fr 1.05fr;margin-top:56px">
@@ -246,8 +246,8 @@ body.show-notes .notes{display:block}
   <aside class="notes-src">Name the three users, read the four questions quickly, land the correlation-not-causation line. Do not read the bullets word for word.</aside>
 </section>
 
-<!-- ================= 03 DATA + PIPELINE (0:40) ================= -->
-<section class="slide" data-time="0:40">
+<!-- ================= 03 DATA + PIPELINE (1:00) ================= -->
+<section class="slide" data-time="1:00">
   <div class="kicker reveal"><i></i><b>03</b> Ingestion and data quality</div>
   <h2 class="reveal" style="font-size:78px">Live sources, raw copies kept, <em>bad rows logged</em>.</h2>
   <div class="cols reveal" style="grid-template-columns:1.25fr 1fr;margin-top:40px;gap:48px">
@@ -273,8 +273,8 @@ body.show-notes .notes{display:block}
   <aside class="notes-src">Key points: raw data preserved with license/access date/refresh; rejected rows go to dq_reject with the rule name. Tell the stale-source story, it shows the monitoring actually works.</aside>
 </section>
 
-<!-- ================= 04 ARCHITECTURE (0:50) ================= -->
-<section class="slide" data-time="0:50">
+<!-- ================= 04 ARCHITECTURE (1:00) ================= -->
+<section class="slide" data-time="1:00">
   <div class="kicker reveal"><i></i><b>04</b> Architecture</div>
   <h2 class="reveal" style="font-size:78px">From public data to a <em>live URL</em>.</h2>
   <div class="arch reveal" style="margin-top:30px"><i class="scan"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i>
@@ -304,8 +304,8 @@ body.show-notes .notes{display:block}
   <aside class="notes-src">Walk left to right once. Name every system (the assignment requires it). Stress: the database is private; only the two Fargate tasks can reach it.</aside>
 </section>
 
-<!-- ================= 05 DATA MODEL (0:35) ================= -->
-<section class="slide" data-time="0:35">
+<!-- ================= 05 DATA MODEL (0:50) ================= -->
+<section class="slide" data-time="0:50">
   <div class="kicker reveal"><i></i><b>05</b> Relational model</div>
   <h2 class="reveal" style="font-size:78px">A galaxy schema: shared dimensions, <em>four facts</em>.</h2>
   <div class="reveal" style="margin-top:6px">
@@ -342,8 +342,8 @@ body.show-notes .notes{display:block}
   <aside class="notes-src">Say "galaxy / fact constellation": conformed dimensions shared by several facts. Mention grain of each fact. The conceptual + logical ER diagrams are in the repo (docs/er_diagram.md) and in the submission package.</aside>
 </section>
 
-<!-- ================= 06 POLYGLOT (0:40) ================= -->
-<section class="slide" data-time="0:40">
+<!-- ================= 06 POLYGLOT (0:50) ================= -->
+<section class="slide" data-time="0:50">
   <div class="kicker reveal"><i></i><b>06</b> Polyglot persistence</div>
   <h2 class="reveal" style="font-size:78px">Why a graph: <em>"what is one step from my job?"</em></h2>
   <div class="cols reveal" style="grid-template-columns:1fr 1fr;margin-top:30px;gap:48px">
@@ -374,8 +374,8 @@ body.show-notes .notes{display:block}
   <aside class="notes-src">The rubric wants a specific access pattern the relational model handles poorly: variable neighbourhoods over a shared-skill graph. This query is really used by the app (Career moves tab); the small 3D picture here is a simplified sample, say so. Then click 'Explore all 867 occupations' to open the REAL graph full screen (619 of the 867 have skill links; the grey dots have none). Esc closes it.</aside>
 </section>
 
-<!-- ================= 07 SQL + OPTIMIZATION (0:45) ================= -->
-<section class="slide" data-time="0:45">
+<!-- ================= 07 SQL + OPTIMIZATION (1:00) ================= -->
+<section class="slide" data-time="1:00">
   <div class="kicker reveal"><i></i><b>07</b> Analytics and one proven optimization</div>
   <h2 class="reveal" style="font-size:78px">Four queries, one <em>2.4× faster</em>.</h2>
   <div class="cols reveal" style="grid-template-columns:1fr 1.05fr;margin-top:34px;gap:56px">
@@ -402,8 +402,8 @@ body.show-notes .notes{display:block}
   <aside class="notes-src">Say the numbers: 9.1 ms to 3.9 ms server time, optimizer cost 1736 to 781. Be honest that the table is small and client wall time is dominated by network. All four queries are commented with their business question in sql/analytics.sql.</aside>
 </section>
 
-<!-- ================= 08 FINDINGS (0:40) ================= -->
-<section class="slide" data-time="0:40">
+<!-- ================= 08 FINDINGS (0:50) ================= -->
+<section class="slide" data-time="0:50">
   <div class="kicker reveal"><i></i><b>08</b> What the data shows</div>
   <h2 class="reveal" style="font-size:78px">Two signals, <em>read as correlations</em>.</h2>
   <div class="cols reveal" style="grid-template-columns:1fr 1fr;margin-top:30px;gap:48px">
@@ -424,11 +424,11 @@ body.show-notes .notes{display:block}
   </div>
   <div class="say reveal">Sectors where people use AI more also show weaker postings, but with only 31 sectors this is a pattern to explore, not proof. California leads layoffs by a wide margin, partly because it is a large state.</div>
   <div class="foot"><span>CAREERSIGNAL</span><span>08 / FINDINGS</span></div>
-  <aside class="notes-src">Two numbers only: -39.3% and CA 74,116. Always say "correlated with", never "caused by". If you are over time, skip this slide and say the numbers in the demo.</aside>
+  <aside class="notes-src">Fill the two yellow sentences from the real charts. Always say "correlated with", never "caused by". If time is short, do this slide inside the live demo instead and skip it.</aside>
 </section>
 
-<!-- ================= 09 LIVE DEMO (0:50) ================= -->
-<section class="slide" data-time="0:50" data-bg="#E9E2D2">
+<!-- ================= 09 LIVE DEMO (1:00) ================= -->
+<section class="slide" data-time="1:00" data-bg="#E9E2D2">
   <div class="kicker reveal"><i></i><b>09</b> Live demo</div>
   <h2 class="reveal" style="font-size:96px">Open the <em>real</em> app.</h2>
   <div class="reveal" style="margin:26px 0 30px"><a class="url" style="font-size:38px;text-decoration:none" href="http://careersignal-app-34955049.us-east-2.elb.amazonaws.com" target="_blank" rel="noopener">careersignal-app-34955049.us-east-2.elb.amazonaws.com</a></div>
@@ -449,8 +449,8 @@ body.show-notes .notes{display:block}
   <aside class="notes-src">Open the app BEFORE the talk so the first query is cached and the Neo4j Aura instance is awake (it pauses after 3 idle days). Change one sidebar filter live to prove it queries the database, not a static export.</aside>
 </section>
 
-<!-- ================= 10 CONTAINER + CI/CD (0:25) ================= -->
-<section class="slide" data-time="0:25">
+<!-- ================= 10 CONTAINER + CI/CD (0:50) ================= -->
+<section class="slide" data-time="0:50">
   <div class="kicker reveal"><i></i><b>10</b> Containerization and CI/CD</div>
   <h2 class="reveal" style="font-size:78px">Every push to main <em>ships itself</em>.</h2>
   <div class="flow reveal" style="margin-top:30px"><span class="packet"></span>
@@ -476,8 +476,8 @@ body.show-notes .notes{display:block}
   <aside class="notes-src">Two details worth saying: deploy uses OIDC so there are no stored AWS keys, and the pipeline waits for the service to be stable (rollback on failure via the ECS circuit breaker).</aside>
 </section>
 
-<!-- ================= 11 UNDER THE HOOD (0:10) ================= -->
-<section class="slide s-dark" data-time="0:10" data-theme="dark">
+<!-- ================= 11 UNDER THE HOOD (0:40) ================= -->
+<section class="slide s-dark" data-time="0:40" data-theme="dark">
   <div class="kicker reveal"><i></i><b>11</b> Under the hood</div>
   <h2 class="reveal" style="font-size:78px">One real run of the <em>daily job</em>.</h2>
   <div class="cols reveal" style="grid-template-columns:1.6fr 1fr;margin-top:34px;gap:48px">
@@ -501,11 +501,11 @@ fact_layoff: 62130 in, 59009 passed, 3121 rejected
     </div>
   </div>
   <div class="foot"><span>CAREERSIGNAL</span><span>11 / UNDER THE HOOD · REAL LOG LINES</span></div>
-  <aside class="notes-src">Flash slide, 10 seconds: do not wait for the typing to finish. Point at the freshness line: this is the check that caught the frozen mirror, and it is what keeps the pipeline honest. Idempotent loads mean running it twice does not duplicate rows.</aside>
+  <aside class="notes-src">These are real lines from the run we did after adding the live source. Point at the freshness line: this is the check that caught the frozen mirror, and it is what keeps the pipeline honest. Idempotent loads mean running it twice does not duplicate rows.</aside>
 </section>
 
-<!-- ================= 12 OPS + GOVERNANCE (0:30) ================= -->
-<section class="slide" data-time="0:30">
+<!-- ================= 12 OPS + GOVERNANCE (0:50) ================= -->
+<section class="slide" data-time="0:50">
   <div class="kicker reveal"><i></i><b>12</b> Observability, governance, cost</div>
   <h2 class="reveal" style="font-size:78px">We know when it breaks, <em>and what it costs</em>.</h2>
   <div class="cols reveal" style="grid-template-columns:1.4fr 1fr;margin-top:28px;gap:40px">
@@ -528,31 +528,33 @@ aws cloudformation delete-stack \
   <aside class="notes-src">Costs are estimates from published rates, not a bill. Full IAM table and every teardown command are in docs/cost_iam_teardown.md (see backup slide).</aside>
 </section>
 
-<!-- ================= 13 TRADE-OFFS (0:35) ================= -->
-<section class="slide" data-time="0:35">
+<!-- ================= 12 TRADE-OFFS (0:50) ================= -->
+<section class="slide" data-time="0:50">
   <div class="kicker reveal"><i></i><b>13</b> Trade-offs and limits</div>
   <h2 class="reveal" style="font-size:78px">Decisions we made, <em>and what we would fix</em>.</h2>
   <div class="cols reveal" style="grid-template-columns:1fr 1fr;margin-top:34px;gap:48px">
     <div class="card">
       <h3 style="font-size:36px;margin-bottom:14px">Why this design</h3>
       <ul class="dot">
-        <li style="font-size:30px">Fargate over EC2: no servers to patch, same image as CI</li>
-        <li style="font-size:30px">Refresh job inside the VPC: the database stays private</li>
-        <li style="font-size:30px">Graph only where it wins; MySQL for aggregates</li>
-        <li style="font-size:30px">No NAT gateway: saves ≈ $32/mo</li>
+        <li style="font-size:27px">Fargate over EC2: no servers to patch, runs the same image as CI</li>
+        <li style="font-size:27px">Scheduled Fargate task inside the VPC: DB stays private</li>
+        <li style="font-size:27px">Graph only where it wins; MySQL for aggregates</li>
+        <li style="font-size:27px">Indeed over paid Adzuna: free, daily, state + sector</li>
+        <li style="font-size:27px">No NAT gateway: saves ≈ $32/mo, SG still blocks inbound</li>
       </ul>
     </div>
     <div class="card dark">
       <h3 style="font-size:36px;margin-bottom:14px">Limits we state openly</h3>
       <ul class="dot">
-        <li style="font-size:30px">No entry-level split in Indeed, so Q2 is overall postings</li>
-        <li style="font-size:30px">WARN industry is a keyword guess (≈ 32% mapped)</li>
-                <li style="font-size:30px">HTTP only (no domain / certificate yet)</li>
-        <li style="font-size:30px">Aura Free pauses when idle</li>
+        <li style="font-size:27px">No entry-level split in Indeed, so Q2 is overall postings</li>
+        <li style="font-size:27px">WARN industry is a keyword guess (≈ 32% mapped)</li>
+        <li style="font-size:27px">SOC → sector mapping is heuristic</li>
+        <li style="font-size:27px">HTTP only (no domain / certificate yet)</li>
+        <li style="font-size:27px">Aura Free pauses when idle</li>
       </ul>
     </div>
   </div>
-  <div class="say reveal">Next: HTTPS with a domain, a better industry mapping, and an entry-level data source.</div>
+  <div class="say reveal">Next we would add HTTPS with a domain, a better industry mapping for layoffs, and an entry-level data source so Q2 can answer the question we really care about.</div>
   <div class="foot"><span>CAREERSIGNAL</span><span>13 / TRADE-OFFS</span></div>
   <aside class="notes-src">This slide earns the "Architecture and trade-off justification" points. Say each limit plainly; it builds trust.</aside>
 </section>
