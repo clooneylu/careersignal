@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerSignal: Final Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* === THEME (change colours/fonts here) === */
+:root{
+  --paper:#F3EEE3; --paper-2:#E9E2D2; --ink:#14110F; --ink-2:#4A443C; --rule:#CFC6B2;
+  --signal:#D9482B;      /* accent: "signal" vermilion */
+  --teal:#1E6F68;        /* data colour */
+  --night:#14110F;
+  --font-display:'Newsreader', Georgia, serif;
+  --font-body:'Hanken Grotesk', 'Helvetica Neue', sans-serif;
+  --font-mono:'IBM Plex Mono', Menlo, monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --stage-bg:#0b0a09; --slide-bg:var(--paper);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* === FIXED 16:9 STAGE (base styles) === */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:#F3EEE3}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:transparent}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .deck-ui{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
+
+/* === TYPE & LAYOUT === */
+body{font-family:var(--font-body);color:var(--ink);-webkit-font-smoothing:antialiased}
+.slide{padding:84px 120px 76px}
+.slide::before{content:"";position:absolute;inset:0;background:
+   radial-gradient(1200px 700px at 105% -10%, rgba(217,72,43,.08), transparent 60%),
+   repeating-linear-gradient(0deg, transparent 0 53px, rgba(20,17,15,.035) 53px 54px);
+   pointer-events:none}
+.kicker{font-family:var(--font-mono);font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal);display:flex;gap:18px;align-items:center;margin-bottom:22px}
+.kicker b{color:var(--ink);font-weight:500}
+.kicker i{flex:0 0 64px;height:2px;background:var(--signal)}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;line-height:1.02}
+h2{font-size:92px;max-width:1500px}
+h2 em{font-style:italic;font-weight:400;color:var(--signal)}
+h3{font-size:44px;line-height:1.1}
+p,li{font-size:32px;line-height:1.38;color:var(--ink-2)}
+.mono{font-family:var(--font-mono)}
+.lead{font-size:38px;line-height:1.35;color:var(--ink);max-width:1250px}
+.cols{display:grid;gap:56px}
+.card{background:#fff8;border:1.5px solid var(--rule);border-radius:6px;padding:30px 34px;backdrop-filter:blur(2px)}
+.card.dark{background:var(--night);border-color:var(--night);color:var(--paper)}
+.card.dark p,.card.dark li{color:#d9d1c0}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:21px;padding:5px 14px;border:1.5px solid var(--ink);border-radius:99px;color:var(--ink);margin:0 10px 10px 0;background:#fff6}
+.tag.sig{border-color:var(--signal);color:var(--signal)}
+.tag.teal{border-color:var(--teal);color:var(--teal)}
+.big{font-family:var(--font-display);font-size:116px;font-weight:600;line-height:.95;letter-spacing:-.03em}
+.big small{font-size:30px;font-family:var(--font-body);font-weight:500;letter-spacing:0;color:var(--ink-2);display:block;margin-top:10px}
+.foot{position:absolute;left:120px;right:120px;bottom:44px;display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:19px;color:#8b8374;letter-spacing:.08em}
+.say{position:absolute;left:120px;right:120px;bottom:92px;font-family:var(--font-display);font-style:italic;font-size:34px;line-height:1.3;color:var(--ink);max-width:1560px}
+.say b{font-style:normal;font-weight:600;color:var(--signal)}
+.tc.caret::after{content:"";display:inline-block;width:.55em;height:1.05em;background:#ff8a6e;vertical-align:-.18em;margin-left:1px}
+.fill{background:#fff2a8;padding:0 8px;border-radius:3px;color:var(--ink)}   /* bracketed text YOU must fill in */
+
+/* === SCREENSHOT FRAMES (show a labelled placeholder until the file exists in deck/img/) === */
+.shot{position:relative;border:1.5px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden;box-shadow:10px 10px 0 var(--paper-2)}
+.shot img{display:none;width:100%;height:100%;object-fit:contain;object-position:center;background:#fff}
+.shot.loaded img{display:block}
+.shot .ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:absolute;inset:0;text-align:center;padding:28px;
+  background:repeating-linear-gradient(45deg,#fff 0 18px,#f6f1e6 18px 36px);font-family:var(--font-mono);font-size:22px;color:var(--ink-2)}
+.shot .ph strong{font-size:26px;color:var(--signal);letter-spacing:.06em}
+.shot.loaded .ph{display:none}
+
+/* === REVEAL ANIMATION === */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.slide.visible .reveal{opacity:1;transform:none}
+.slide.visible .reveal:nth-child(2){transition-delay:.08s}.slide.visible .reveal:nth-child(3){transition-delay:.16s}
+.slide.visible .reveal:nth-child(4){transition-delay:.24s}.slide.visible .reveal:nth-child(5){transition-delay:.32s}
+.slide.visible .reveal:nth-child(6){transition-delay:.4s}.slide.visible .reveal:nth-child(7){transition-delay:.48s}
+
+/* === SLIDE-SPECIFIC === */
+/* title */
+.s-title{color:var(--paper)}
+.s-title::before{background:radial-gradient(900px 600px at 80% 70%, rgba(217,72,43,.28), transparent 65%),repeating-linear-gradient(0deg,transparent 0 53px,rgba(243,238,227,.05) 53px 54px)}
+.s-title h1{font-size:230px;letter-spacing:-.045em;margin-top:150px;color:var(--paper)}
+.s-title h1 span{color:var(--signal)}
+.s-title .sub{font-family:var(--font-display);font-style:italic;font-size:52px;color:#d9d1c0;max-width:1100px;line-height:1.2;margin-top:26px}
+.s-title .meta{position:absolute;left:120px;bottom:70px;font-family:var(--font-mono);font-size:24px;letter-spacing:.1em;color:#a49b88;line-height:1.7}
+.s-title svg.wave{position:absolute;right:0;bottom:130px;width:1000px;height:420px}
+.s-title .kicker b{color:var(--paper)}
+.wave path{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:2400;stroke-dashoffset:2400}
+.slide.visible .wave path{animation:draw 3.2s var(--ease) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* flow chips */
+.flow{display:flex;align-items:stretch;gap:0}
+.node{flex:1;border:1.5px solid var(--ink);background:#fffc;padding:20px 22px;font-size:26px;line-height:1.25;position:relative;min-height:112px}
+.node+.node{margin-left:46px}
+.node+.node::before{content:"";position:absolute;left:-46px;top:50%;width:46px;height:2px;background:var(--ink)}
+.node+.node::after{content:"";position:absolute;left:-12px;top:calc(50% - 7px);border:7px solid transparent;border-left:12px solid var(--ink);border-right:0}
+.node h4{font-family:var(--font-mono);font-size:21px;letter-spacing:.08em;text-transform:uppercase;color:var(--signal);margin-bottom:6px;font-weight:500}
+.node.dk{background:var(--night);color:var(--paper);border-color:var(--night)}
+.node.dk h4{color:#ff8a6e}
+.node.tl{border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+table{border-collapse:collapse;width:100%}
+th{font-family:var(--font-mono);font-weight:500;font-size:20px;letter-spacing:.1em;text-transform:uppercase;text-align:left;color:var(--signal);padding:0 16px 12px 0;border-bottom:2px solid var(--ink)}
+td{font-size:27px;padding:15px 16px 15px 0;border-bottom:1px solid var(--rule);color:var(--ink);vertical-align:top}
+td.m{font-family:var(--font-mono);font-size:23px;color:var(--ink-2)}
+code,pre{font-family:var(--font-mono)}
+pre{background:var(--night);color:#f1e9d8;padding:26px 30px;border-radius:6px;font-size:25px;line-height:1.5;overflow:hidden}
+pre .k{color:#ff8a6e}pre .c{color:#8f8672}pre .g{color:#7fd1c8}
+.bar{height:54px;border-radius:3px;display:flex;align-items:center;padding:0 18px;font-family:var(--font-mono);font-size:25px;color:#fff;width:0;transition:width 1.2s var(--ease) .5s}
+.slide.visible .bar.b1{width:100%}.slide.visible .bar.b2{width:43%}.slide.visible .bar.c1{width:100%}.slide.visible .bar.c2{width:45%}
+.arch{display:grid;grid-template-columns:repeat(5,1fr);gap:44px;margin-top:6px}
+.col h4{font-family:var(--font-mono);font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-bottom:14px;font-weight:500;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.col .b{border:1.5px solid var(--ink);background:#fffc;padding:13px 16px;margin-bottom:14px;font-size:24px;line-height:1.2;position:relative}
+.col .b small{display:block;font-family:var(--font-mono);font-size:17px;color:var(--ink-2);margin-top:4px}
+.col .b.dk{background:var(--night);color:var(--paper);border-color:var(--night)}.col .b.dk small{color:#b7ae9b}
+.col .b.tl{border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.col .b.sg{border-color:var(--signal);box-shadow:inset 0 0 0 2px var(--signal)}
+.col+.col .b:first-of-type::before{content:"";}
+.lane{margin-top:22px;border-top:2px dashed var(--rule);padding-top:20px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.lane .lab{font-family:var(--font-mono);font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:var(--signal);width:210px}
+.pill{border:1.5px solid var(--ink);padding:10px 20px;font-size:24px;background:#fffc}
+.arrow{font-family:var(--font-mono);font-size:30px;color:var(--ink-2)}
+.url{font-family:var(--font-mono);font-size:44px;color:var(--signal);border-bottom:3px solid var(--signal);padding-bottom:6px;display:inline-block}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:26px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--rule);color:var(--ink);font-size:32px}
+.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--font-mono);font-size:24px;color:var(--signal);flex:0 0 46px}
+.steps li span{color:var(--ink-2);font-size:26px;margin-left:auto;text-align:right;font-family:var(--font-mono)}
+ul.dot{list-style:none}ul.dot li{padding-left:34px;position:relative;margin-bottom:12px;color:var(--ink)}
+ul.dot li::before{content:"";position:absolute;left:0;top:.55em;width:12px;height:12px;background:var(--signal)}
+.s-end{color:var(--paper)}
+.s-end::before{background:radial-gradient(900px 600px at 20% 90%, rgba(217,72,43,.28), transparent 65%)}
+.s-end h2{font-size:200px;color:var(--paper)}
+.s-end p{color:#d9d1c0}
+.backup-tag{position:absolute;right:120px;top:84px;font-family:var(--font-mono);font-size:22px;border:2px solid var(--ink-2);padding:6px 18px;color:var(--ink-2);letter-spacing:.14em}
+
+/* === GSAP MODE: GSAP owns the entrance animation, CSS reveal becomes a no-op === */
+.gsap-on .reveal{opacity:1;transform:none;transition:none}
+.char{display:inline-block;will-change:transform}
+.ghost{position:absolute;right:70px;top:30px;z-index:-1;font-family:var(--font-display);font-weight:600;font-size:430px;line-height:1;letter-spacing:-.05em;color:rgba(20,17,15,.055);pointer-events:none;user-select:none}
+.flow{position:relative}
+.packet{position:absolute;left:0;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:var(--signal);border:4px solid var(--paper);opacity:0;z-index:3}
+.arch{position:relative}
+.scan{position:absolute;top:0;bottom:0;left:0;width:4px;background:var(--signal);opacity:0;z-index:3}
+.chart{width:100%}
+.graphbox{position:relative;border:1.5px solid var(--ink);border-radius:6px;background:radial-gradient(circle at 50% 45%,#fffdf6,#ece4d1);box-shadow:10px 10px 0 var(--paper-2);overflow:hidden;cursor:grab}
+.graphbox canvas{display:block}
+.graphbox .legend{position:absolute;left:30px;bottom:26px;font-family:var(--font-mono);font-size:19px;color:var(--ink-2);line-height:1.6;pointer-events:none}
+.graphbox .legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:10px;vertical-align:-1px}
+.graphbox .sel{position:absolute;right:30px;top:24px;font-family:var(--font-mono);font-size:21px;color:var(--signal);letter-spacing:.06em;pointer-events:none}
+.live{display:inline-flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:22px;letter-spacing:.14em;color:var(--signal)}
+.live i{width:14px;height:14px;border-radius:50%;background:var(--signal)}
+
+/* === SCI-FI LAYER: background network, dark "terminal" slide, full-screen 3D explorer === */
+#bgfx{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:0;pointer-events:none}
+.fdot{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--signal);opacity:0;z-index:3}
+.s-dark{color:var(--paper)}
+.s-dark h2,.s-dark .kicker b{color:var(--paper)}
+.s-dark .ghost{color:rgba(243,238,227,.06)}
+.s-dark p,.s-dark li{color:#d9d1c0}
+.s-dark .card{background:rgba(243,238,227,.06);border-color:#3b352d;color:var(--paper)}
+.s-dark .big{color:var(--paper)}
+.s-dark .big small{color:#b7ae9b}
+.term{border:1.5px solid #3b352d;border-radius:8px;background:#0c0a09;overflow:hidden}
+.term .bar-top{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid #2b2722;font-family:var(--font-mono);font-size:19px;color:#8f8672}
+.term .bar-top i{width:13px;height:13px;border-radius:50%;background:#3b352d}
+.term .bar-top span{margin-left:14px}
+.term pre{background:transparent;font-size:23px;line-height:1.6;padding:22px 26px;white-space:pre-wrap;min-height:520px}
+.term pre .y{color:#e5c07b}
+.expand{position:absolute;left:24px;top:20px;z-index:5;font-family:var(--font-mono);font-size:20px;letter-spacing:.04em;padding:10px 18px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.expand:hover{background:var(--ink);color:var(--paper)}
+.explorer{position:absolute;inset:0;z-index:50;background:#0d0b0a;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s;cursor:grab;color:var(--paper)}
+.explorer.open{visibility:visible;opacity:1;pointer-events:auto}
+.explorer canvas{position:absolute;left:0;top:0}
+.ex-title{position:absolute;left:70px;top:56px;font-family:var(--font-display);font-size:64px;font-weight:600;letter-spacing:-.02em;pointer-events:none}
+.ex-title small{display:block;font-family:var(--font-mono);font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:#ff8a6e;margin-bottom:10px;font-weight:500}
+.ex-hud{position:absolute;left:70px;bottom:56px;max-width:1200px;font-family:var(--font-mono);font-size:25px;line-height:1.5;color:#d9d1c0;pointer-events:none}
+.ex-hud b{color:#ff8a6e;font-weight:500}
+.ex-legend{position:absolute;right:70px;bottom:58px;font-family:var(--font-mono);font-size:21px;color:#b7ae9b;text-align:right;line-height:1.7;pointer-events:none}
+.ex-legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-left:10px;vertical-align:-1px}
+.ex-close{position:absolute;right:70px;top:60px;z-index:3;font-family:var(--font-mono);font-size:22px;letter-spacing:.1em;padding:12px 22px;border:1.5px solid #5c5547;background:transparent;color:var(--paper);cursor:pointer}
+.ex-close:hover{border-color:#ff8a6e;color:#ff8a6e}
+.ex-tip{position:absolute;z-index:4;pointer-events:none;font-family:var(--font-mono);font-size:21px;background:#14110F;border:1px solid #5c5547;padding:8px 14px;color:var(--paper);opacity:0;white-space:nowrap}
+
+/* === UI OUTSIDE THE STAGE === */
+.deck-ui{position:fixed;left:0;right:0;bottom:0;z-index:1000;font-family:var(--font-mono);font-size:13px;color:#cfc8b8}
+.progress{height:3px;background:#2b2722}.progress div{height:100%;background:var(--signal);width:0;transition:width .4s var(--ease)}
+.notes{display:none;background:#14110Fee;padding:14px 24px;font-size:17px;line-height:1.5;font-family:var(--font-body);max-height:28vh;overflow:auto}
+body.show-notes .notes{display:block}
+.counter{position:fixed;right:14px;top:10px;z-index:1000;font-family:var(--font-mono);font-size:13px;color:#8b8374;mix-blend-mode:difference}
+.edit-on [contenteditable]{outline:2px dashed var(--signal)}
+</style>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/echarts.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/graph-data.js"></script>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+<canvas id="bgfx" width="1920" height="1080"></canvas>
+
+<!-- ================= 01 TITLE (0:20) ================= -->
+<section class="slide s-title active" data-time="0:20" data-theme="dark">
+  <div class="kicker reveal"><i></i><b>Cloud Native Data Engineering</b> Final Project</div>
+  <h1 class="reveal" data-split>Career<span>Signal</span></h1>
+  <p class="sub reveal">Where AI is reshaping jobs, and where layoffs and hiring are moving.</p>
+  <svg class="wave" viewBox="0 0 1000 420" aria-hidden="true">
+    <path d="M0 330 C80 320 120 250 200 270 S330 360 410 300 S520 120 610 170 S720 330 800 250 S920 60 1000 90" stroke="#D9482B"/>
+    <path d="M0 370 C90 350 140 330 230 335 S350 380 440 340 S560 250 650 270 S760 350 850 300 S940 220 1000 230" stroke="#F3EEE3" opacity=".45"/>
+  </svg>
+  <div class="meta reveal">TEAM · <span class="fill">Name 1, Name 2, Name 3</span><br>UNIVERSITY OF CHICAGO · DECEMBER 2026</div>
+  <aside class="notes-src">Say: we built a live data product, deployed on AWS, that you can open right now. 20 seconds, then move on.</aside>
+</section>
+
+<!-- ================= 02 PROBLEM (0:50) ================= -->
+<section class="slide" data-time="0:50">
+  <div class="kicker reveal"><i></i><b>02</b> The problem</div>
+  <h2 class="reveal">Everyone is asking where <em>AI</em> is hitting jobs.</h2>
+  <div class="cols reveal" style="grid-template-columns:1fr 1.05fr;margin-top:56px">
+    <div>
+      <p class="lead" style="font-size:34px">New graduates, career switchers and founders need one place that joins <b>AI exposure</b>, <b>layoffs</b> and <b>hiring trends</b>, and keeps itself up to date.</p>
+      <div style="margin-top:34px"><span class="tag">New grads</span><span class="tag">Career switchers</span><span class="tag">Founders</span></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:36px;margin-bottom:16px">Four business questions</h3>
+      <ul class="dot">
+        <li><b class="mono" style="color:var(--signal)">Q1</b> Which occupations use AI the most?</li>
+        <li><b class="mono" style="color:var(--signal)">Q2</b> Do high-exposure sectors post fewer jobs?</li>
+        <li><b class="mono" style="color:var(--signal)">Q3</b> Where are layoffs concentrated by state?</li>
+        <li><b class="mono" style="color:var(--signal)">Q4</b> Official layoffs (JOLTS) vs WARN notices?</li>
+      </ul>
+    </div>
+  </div>
+  <div class="say reveal">Three audiences, one question: where is the market moving? We put AI exposure, layoffs and hiring on one live page that refreshes itself.</div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>02 / PROBLEM</span></div>
+  <aside class="notes-src">Name the three users, read the four questions quickly, land the correlation-not-causation line. Do not read the bullets word for word.</aside>
+</section>
+
+<!-- ================= 03 DATA + PIPELINE (1:00) ================= -->
+<section class="slide" data-time="1:00">
+  <div class="kicker reveal"><i></i><b>03</b> Ingestion and data quality</div>
+  <h2 class="reveal" style="font-size:78px">Live sources, raw copies kept, <em>bad rows logged</em>.</h2>
+  <div class="cols reveal" style="grid-template-columns:1.25fr 1fr;margin-top:40px;gap:48px">
+    <table>
+      <tr><th>Source</th><th>License</th><th>Refresh</th></tr>
+      <tr><td>Anthropic Economic Index</td><td class="m">CC-BY</td><td class="m">per release</td></tr>
+      <tr><td>O*NET 31 (skills, titles)</td><td class="m">CC BY 4.0</td><td class="m">yearly</td></tr>
+      <tr><td>WARN layoff notices</td><td class="m">CC BY 4.0</td><td class="m"><b style="color:var(--signal)">daily</b></td></tr>
+      <tr><td>BLS JOLTS (API)</td><td class="m">public domain</td><td class="m">monthly</td></tr>
+      <tr><td>Indeed Hiring Lab postings</td><td class="m">CC BY 4.0</td><td class="m"><b style="color:var(--signal)">daily</b></td></tr>
+    </table>
+    <div>
+      <div class="flow" style="margin-bottom:26px"><span class="packet"></span>
+        <div class="node"><h4>Bronze</h4>raw file + license, URL, date</div>
+        <div class="node"><h4>Silver</h4>clean parquet</div>
+        <div class="node dk"><h4>Gold</h4>star schema</div>
+      </div>
+      <div class="card" style="padding:18px 26px"><div class="chart" id="ch-dq" style="height:340px"></div><p style="font-size:23px;text-align:center;margin-top:4px"><b style="color:var(--ink)">59,009</b> of 62,130 WARN rows passed · <b style="color:var(--signal)">3,121</b> rejected</p></div>
+    </div>
+  </div>
+  <div class="say reveal">Raw files keep their license and access date, and failed rows go to a reject table. Our freshness check caught the WARN mirror freezing on Sep 25, so we added a live second source.</div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>03 / INGESTION AND DQ</span></div>
+  <aside class="notes-src">Key points: raw data preserved with license/access date/refresh; rejected rows go to dq_reject with the rule name. Tell the stale-source story, it shows the monitoring actually works.</aside>
+</section>
+
+<!-- ================= 04 ARCHITECTURE (1:00) ================= -->
+<section class="slide" data-time="1:00">
+  <div class="kicker reveal"><i></i><b>04</b> Architecture</div>
+  <h2 class="reveal" style="font-size:78px">From public data to a <em>live URL</em>.</h2>
+  <div class="arch reveal" style="margin-top:30px"><i class="scan"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i><i class="fdot"></i>
+    <div class="col"><h4>Sources</h4>
+      <div class="b">WARN notices<small>state labor agencies</small></div>
+      <div class="b">BLS JOLTS API</div>
+      <div class="b">Indeed postings</div>
+      <div class="b">O*NET + Econ Index</div></div>
+    <div class="col"><h4>Ingest</h4>
+      <div class="b sg">EventBridge Scheduler<small>daily + monthly cron</small></div>
+      <div class="b sg">ECS Fargate job<small>refresh.py, ARM64</small></div>
+      <div class="b">SSM Parameter Store<small>secrets</small></div></div>
+    <div class="col"><h4>Lake</h4>
+      <div class="b">S3 bronze<small>raw + .meta.json</small></div>
+      <div class="b">S3 silver<small>parquet</small></div></div>
+    <div class="col"><h4>Serve (gold)</h4>
+      <div class="b dk">RDS MySQL 8.4<small>star schema · private</small></div>
+      <div class="b tl">Neo4j Aura<small>occupation–skill graph</small></div></div>
+    <div class="col"><h4>App</h4>
+      <div class="b">Application Load Balancer</div>
+      <div class="b dk">ECS Fargate: Streamlit<small>read-only DB user</small></div>
+      <div class="b">Users (HTTP)</div></div>
+  </div>
+  <div class="lane"><div class="lab">Delivery</div><span class="pill">GitHub</span><span class="arrow">→</span><span class="pill">Actions: test · build</span><span class="arrow">→</span><span class="pill">ECR</span><span class="arrow">→</span><span class="pill">ECS rolling deploy</span></div>
+  <div class="lane" style="margin-top:12px"><div class="lab">Operate</div><span class="pill">CloudWatch logs + dashboard</span><span class="pill">8 alarms → SNS email</span><span class="pill">AWS Budget $50</span></div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>04 / ARCHITECTURE</span></div>
+  <aside class="notes-src">Walk left to right once. Name every system (the assignment requires it). Stress: the database is private; only the two Fargate tasks can reach it.</aside>
+</section>
+
+<!-- ================= 05 DATA MODEL (0:50) ================= -->
+<section class="slide" data-time="0:50">
+  <div class="kicker reveal"><i></i><b>05</b> Relational model</div>
+  <h2 class="reveal" style="font-size:78px">A galaxy schema: shared dimensions, <em>four facts</em>.</h2>
+  <div class="reveal" style="margin-top:6px">
+  <svg viewBox="0 0 1800 560" width="1680" height="520" font-family="IBM Plex Mono, monospace">
+    <g stroke="#14110F" stroke-width="2" fill="none">
+      <path d="M155 160 V190 M475 160 V190 M795 160 V190 M1115 160 V190"/>
+      <path d="M155 160 H1115" />
+      <path d="M155 330 V400"/><path d="M475 330 V380 H155 V400" /><path d="M475 330 V380 H635 V400"/>
+      <path d="M795 330 V380 H635"/><path d="M1115 330 V400"/>
+      <path d="M1235 440 H1290" stroke-dasharray="8 6"/><path d="M1520 440 H1560" stroke-dasharray="8 6"/>
+    </g>
+    <g font-size="23" fill="#14110F">
+      <rect x="450" y="90" width="330" height="70" fill="#14110F"/><text x="615" y="134" fill="#F3EEE3" text-anchor="middle" font-size="26">dim_date</text>
+      <g fill="#fff" stroke="#D9482B" stroke-width="3">
+        <rect x="10" y="190" width="290" height="140"/><rect x="330" y="190" width="290" height="140"/>
+        <rect x="650" y="190" width="290" height="140"/><rect x="970" y="190" width="290" height="140"/></g>
+      <text x="155" y="232" text-anchor="middle" font-weight="500">fact_jolts</text><text x="155" y="266" text-anchor="middle" font-size="19" fill="#4A443C">industry × month</text><text x="155" y="296" text-anchor="middle" font-size="19" fill="#4A443C">openings, hires, layoffs</text>
+      <text x="475" y="232" text-anchor="middle" font-weight="500">fact_layoff</text><text x="475" y="266" text-anchor="middle" font-size="19" fill="#4A443C">one WARN notice</text><text x="475" y="296" text-anchor="middle" font-size="19" fill="#4A443C">employees affected</text>
+      <text x="795" y="226" text-anchor="middle" font-weight="500" font-size="21">fact_posting_index_state</text><text x="795" y="266" text-anchor="middle" font-size="19" fill="#4A443C">state × month</text><text x="795" y="296" text-anchor="middle" font-size="19" fill="#4A443C">Indeed index</text>
+      <text x="1115" y="226" text-anchor="middle" font-weight="500" font-size="21">fact_posting_index_sector</text><text x="1115" y="266" text-anchor="middle" font-size="19" fill="#4A443C">sector × month</text><text x="1115" y="296" text-anchor="middle" font-size="19" fill="#4A443C">Indeed index</text>
+      <g fill="#14110F"><rect x="35" y="400" width="240" height="80"/><rect x="515" y="400" width="240" height="80"/><rect x="995" y="400" width="240" height="80"/><rect x="1290" y="400" width="230" height="80" fill="#fff" stroke="#14110F" stroke-width="2"/><rect x="1560" y="400" width="230" height="80"/></g>
+      <g fill="#F3EEE3" text-anchor="middle"><text x="155" y="448">dim_industry</text><text x="635" y="448">dim_state</text><text x="1115" y="448">dim_sector</text><text x="1675" y="448">dim_occupation</text></g>
+      <text x="1405" y="448" text-anchor="middle" font-size="20">map_soc_sector</text>
+      <text x="1675" y="500" text-anchor="middle" font-size="17" fill="#D9482B">SCD type 2</text>
+      <text x="1540" y="388" text-anchor="middle" font-size="17" fill="#D9482B">soft link by SOC code</text>
+    </g>
+  </svg></div>
+  <div class="er-notes" style="position:absolute;left:120px;right:120px;bottom:86px;display:flex;gap:56px">
+    <p style="font-size:27px"><b style="color:var(--ink)">3NF</b>: attributes live once in their dimension.</p>
+    <p style="font-size:27px"><b style="color:var(--ink)">SCD2</b> on occupation keeps AI-index releases comparable.</p>
+    <p style="font-size:27px"><b style="color:var(--ink)">Audit tables</b>: etl_run_log, dq_reject, data_catalog.</p>
+  </div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>05 / DATA MODEL · FULL ER: docs/er_diagram.md</span></div>
+  <aside class="notes-src">Say "galaxy / fact constellation": conformed dimensions shared by several facts. Mention grain of each fact. The conceptual + logical ER diagrams are in the repo (docs/er_diagram.md) and in the submission package.</aside>
+</section>
+
+<!-- ================= 06 POLYGLOT (0:50) ================= -->
+<section class="slide" data-time="0:50">
+  <div class="kicker reveal"><i></i><b>06</b> Polyglot persistence</div>
+  <h2 class="reveal" style="font-size:78px">Why a graph: <em>"what is one step from my job?"</em></h2>
+  <div class="cols reveal" style="grid-template-columns:1fr 1fr;margin-top:30px;gap:48px">
+    <div>
+      <p style="font-size:29px">Adjacent careers = occupations that share skills. In MySQL that is a many-to-many self-join with overlap math. In Neo4j it is one pattern.</p>
+      <pre data-type style="margin-top:20px"><span class="c">// shared skills → Jaccard overlap</span>
+<span class="k">MATCH</span> (o:Occupation {soc:$soc})-[:REQUIRES]->(s:Skill)
+      &lt;-[:REQUIRES]-(o2:Occupation)
+<span class="k">WITH</span> o, o2, <span class="g">collect(s.name)</span> <span class="k">AS</span> shared
+<span class="k">RETURN</span> o2.title,
+  size(shared) * 1.0 /
+  (<span class="g">COUNT { (o)-[:REQUIRES]->() }</span> +
+   <span class="g">COUNT { (o2)-[:REQUIRES]->() }</span> - size(shared))
+  <span class="k">AS</span> overlap  <span class="k">ORDER BY</span> overlap <span class="k">DESC</span></pre>
+      <div style="margin-top:22px;display:flex;gap:44px">
+        <div class="big" style="font-size:76px"><span data-count="867">867</span><small>occupations</small></div>
+        <div class="big" style="font-size:76px"><span data-count="33">33</span><small>skills</small></div>
+        <div class="big" style="font-size:76px"><span data-count="4353">4,353</span><small>edges</small></div>
+      </div>
+    </div>
+    <div class="graphbox" id="graph3d" style="height:700px">
+      <button class="expand" id="exOpen" type="button">⤢ Explore all 867 occupations</button>
+      <div class="sel" id="graph-sel"></div>
+      <div class="legend"><i style="background:#1E6F68"></i>occupation &nbsp; <i style="background:#D9482B"></i>skill<br>Simplified sample of the 867 / 33 / 4,353 graph. Drag to rotate.</div>
+    </div>
+  </div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>06 / POLYGLOT · NEO4J AURA</span></div>
+  <aside class="notes-src">The rubric wants a specific access pattern the relational model handles poorly: variable neighbourhoods over a shared-skill graph. This query is really used by the app (Career moves tab); the small 3D picture here is a simplified sample, say so. Then click 'Explore all 867 occupations' to open the REAL graph full screen (619 of the 867 have skill links; the grey dots have none). Esc closes it.</aside>
+</section>
+
+<!-- ================= 07 SQL + OPTIMIZATION (1:00) ================= -->
+<section class="slide" data-time="1:00">
+  <div class="kicker reveal"><i></i><b>07</b> Analytics and one proven optimization</div>
+  <h2 class="reveal" style="font-size:78px">Four queries, one <em>2.4× faster</em>.</h2>
+  <div class="cols reveal" style="grid-template-columns:1fr 1.05fr;margin-top:34px;gap:56px">
+    <div>
+      <table>
+        <tr><th>Query</th><th>Technique</th></tr>
+        <tr><td><b class="mono" style="color:var(--signal)">Q1</b> AI usage by occupation</td><td class="m">4-table join · RANK()</td></tr>
+        <tr><td><b class="mono" style="color:var(--signal)">Q2</b> Exposure vs postings</td><td class="m">CTE chain · NTILE(4)</td></tr>
+        <tr><td><b class="mono" style="color:var(--signal)">Q3</b> Layoffs by state</td><td class="m">CTE · 2 joins · RANK()</td></tr>
+        <tr><td><b class="mono" style="color:var(--signal)">Q4</b> JOLTS vs WARN by industry</td><td class="m">LEFT JOIN · ratio</td></tr>
+      </table>
+      <p style="font-size:26px;margin-top:26px">Optimized Q3's date-range aggregate: new covering index <code>(date_key, state_key, employees_affected)</code>. Range scan + table lookups became a <b style="color:var(--ink)">covering index scan</b>.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:34px;margin-bottom:6px">EXPLAIN ANALYZE, whole query</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div><div class="chart" id="ch-time" style="height:330px"></div></div>
+        <div><div class="chart" id="ch-cost" style="height:330px"></div></div>
+      </div>
+      <p style="font-size:23px;margin-top:10px">Same 3,857 rows read, same result. Table is small (59k rows), so the gain grows as daily loads add rows. Cost: one more index on inserts.</p>
+    </div>
+  </div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>07 / SQL · docs/optimization_evidence.md</span></div>
+  <aside class="notes-src">Say the numbers: 9.1 ms to 3.9 ms server time, optimizer cost 1736 to 781. Be honest that the table is small and client wall time is dominated by network. All four queries are commented with their business question in sql/analytics.sql.</aside>
+</section>
+
+<!-- ================= 08 FINDINGS (0:50) ================= -->
+<section class="slide" data-time="0:50">
+  <div class="kicker reveal"><i></i><b>08</b> What the data shows</div>
+  <h2 class="reveal" style="font-size:78px">Two signals, <em>read as correlations</em>.</h2>
+  <div class="cols reveal" style="grid-template-columns:1fr 1fr;margin-top:30px;gap:48px">
+    <div>
+      <figure class="shot" style="width:650px;aspect-ratio:2268/1582;margin:0 auto" data-file="img/exposure_vs_postings.png">
+        <img src="img/exposure_vs_postings.png" alt="Exposure vs postings">
+        <div class="ph"><strong>SCREENSHOT 2: exposure_vs_postings.png</strong>App tab "Exposure vs postings" (Q2): the chart with exposure groups 1 to 4.</div>
+      </figure>
+      <p style="font-size:28px;margin-top:20px;color:var(--ink)"><b>Q2</b> · Most-exposed sector group: postings <b style="color:var(--signal)">&minus;39.3%</b> vs &minus;24.0% for the least exposed. Correlation across 31 sectors: <b>&minus;0.48</b>.</p>
+    </div>
+    <div>
+      <figure class="shot" style="width:650px;aspect-ratio:2336/1632;margin:0 auto" data-file="img/layoffs_by_state.png">
+        <img src="img/layoffs_by_state.png" alt="Layoffs by state">
+        <div class="ph"><strong>SCREENSHOT 3: layoffs_by_state.png</strong>App tab "Layoffs by state" (Q3): top states by employees affected next to their postings trend.</div>
+      </figure>
+      <p style="font-size:28px;margin-top:20px;color:var(--ink)"><b>Q3</b> · Most employees affected: <b style="color:var(--signal)">CA 74,116</b>, WA 27,952, TX 22,969, FL 20,871, IL 19,632.</p>
+    </div>
+  </div>
+  <div class="say reveal">Sectors where people use AI more also show weaker postings, but with only 31 sectors this is a pattern to explore, not proof. California leads layoffs by a wide margin, partly because it is a large state.</div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>08 / FINDINGS</span></div>
+  <aside class="notes-src">Fill the two yellow sentences from the real charts. Always say "correlated with", never "caused by". If time is short, do this slide inside the live demo instead and skip it.</aside>
+</section>
+
+<!-- ================= 09 LIVE DEMO (1:00) ================= -->
+<section class="slide" data-time="1:00" data-bg="#E9E2D2">
+  <div class="kicker reveal"><i></i><b>09</b> Live demo</div>
+  <h2 class="reveal" style="font-size:96px">Open the <em>real</em> app.</h2>
+  <div class="reveal" style="margin:26px 0 30px"><a class="url" style="font-size:38px;text-decoration:none" href="http://careersignal-app-34955049.us-east-2.elb.amazonaws.com" target="_blank" rel="noopener">careersignal-app-34955049.us-east-2.elb.amazonaws.com</a></div>
+  <figure class="shot" id="demoShot" style="position:absolute;right:120px;top:420px;width:760px;aspect-ratio:2934/1494" data-file="img/overview.png">
+    <img src="img/overview.png" alt="App overview">
+    <div class="ph"><strong>SCREENSHOT 1: overview.png</strong>App tab "Overview" (the first page you see).</div></figure>
+  <div class="live reveal" style="position:absolute;right:120px;top:370px"><i></i>LIVE ON AWS</div>
+  <ol class="steps reveal" style="max-width:900px">
+    <li>Overview<span>KPIs, window</span></li>
+    <li>AI usage by occupation<span>Q1</span></li>
+    <li>Exposure vs postings<span>Q2 · change month</span></li>
+    <li>Layoffs by state<span>Q3</span></li>
+    <li>Career moves<span>live Neo4j</span></li>
+    <li>Data and sources<span>freshness · catalog</span></li>
+  </ol>
+  <div class="say reveal">I will change a filter in the sidebar so you can see the page asking the database again, then open Career moves to show the Neo4j query running live.</div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>09 / DEMO</span></div>
+  <aside class="notes-src">Open the app BEFORE the talk so the first query is cached and the Neo4j Aura instance is awake (it pauses after 3 idle days). Change one sidebar filter live to prove it queries the database, not a static export.</aside>
+</section>
+
+<!-- ================= 10 CONTAINER + CI/CD (0:50) ================= -->
+<section class="slide" data-time="0:50">
+  <div class="kicker reveal"><i></i><b>10</b> Containerization and CI/CD</div>
+  <h2 class="reveal" style="font-size:78px">Every push to main <em>ships itself</em>.</h2>
+  <div class="flow reveal" style="margin-top:30px"><span class="packet"></span>
+    <div class="node"><h4>Push</h4>git push to main</div>
+    <div class="node"><h4>Test</h4>pytest + docker build</div>
+    <div class="node"><h4>Build</h4>ARM64 image, tag = commit SHA</div>
+    <div class="node"><h4>Push</h4>Amazon ECR</div>
+    <div class="node dk"><h4>Deploy</h4>new task def → ECS, wait stable</div>
+  </div>
+  <div class="cols reveal" style="grid-template-columns:1fr 1fr;margin-top:30px;gap:44px">
+    <div>
+      <figure class="shot" style="aspect-ratio:1290/472" data-file="img/actions_green.png">
+        <img src="img/actions_green.png" alt="GitHub Actions green run">
+        <div class="ph"><strong>SCREENSHOT 4: actions_green.png</strong>GitHub, Actions tab: a green run showing test + deploy jobs.</div></figure>
+      <div class="card" style="margin-top:26px;padding:20px 26px"><h3 style="font-size:30px;margin-bottom:12px">Image checklist</h3>
+        <span class="tag">non-root user (uid 10001)</span><span class="tag">pinned lock file</span><span class="tag">HEALTHCHECK /_stcore/health</span><span class="tag">no AWS keys: GitHub OIDC</span></div>
+    </div>
+    <figure class="shot" style="aspect-ratio:2416/1260" data-file="img/ecs_service.png">
+      <img src="img/ecs_service.png" alt="ECS service running">
+      <div class="ph"><strong>SCREENSHOT 5: ecs_service.png</strong>AWS console → ECS → careersignal-app service: 1/1 running, healthy.</div></figure>
+  </div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>10 / CONTAINER · CI/CD</span></div>
+  <aside class="notes-src">Two details worth saying: deploy uses OIDC so there are no stored AWS keys, and the pipeline waits for the service to be stable (rollback on failure via the ECS circuit breaker).</aside>
+</section>
+
+<!-- ================= 11 UNDER THE HOOD (0:40) ================= -->
+<section class="slide s-dark" data-time="0:40" data-theme="dark">
+  <div class="kicker reveal"><i></i><b>11</b> Under the hood</div>
+  <h2 class="reveal" style="font-size:78px">One real run of the <em>daily job</em>.</h2>
+  <div class="cols reveal" style="grid-template-columns:1.6fr 1fr;margin-top:34px;gap:48px">
+    <div class="term">
+      <div class="bar-top"><i></i><i></i><i></i><span>aws logs tail /ecs/careersignal-refresh</span></div>
+      <pre data-type><span class="c">$</span> run-task careersignal-refresh  <span class="c"># Fargate, ARM64, 2026-12-02</span>
+[refresh] job=warn started 11:59:31 UTC
+<span class="g">[refresh] OK   ingest warn (0.8s)</span>
+<span class="g">[refresh] OK   ingest warn top-up (0.2s)</span>
+<span class="y">[freshness] newest notice_date=2026-12-01, age=1 days -> OK</span>
+top-up rows after mirror cutoff: 699
+fact_layoff: 62130 in, 59009 passed, 3121 rejected
+<span class="g">[refresh] OK   load fact_layoff (9.3s)</span>
+[refresh] job=warn finished; failed steps: <span class="g">none</span>
+<span class="c">$ exit code 0</span></pre>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:22px"><div class="big" style="font-size:76px">exit 0<small>the task finished cleanly, no failed steps</small></div></div>
+      <div class="card" style="margin-bottom:22px"><div class="big" style="font-size:76px">+596<small>new layoff rows from the live source</small></div></div>
+      <div class="card"><div class="big" style="font-size:76px">1 day<small>age of the newest WARN notice, freshness check says OK</small></div></div>
+    </div>
+  </div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>11 / UNDER THE HOOD · REAL LOG LINES</span></div>
+  <aside class="notes-src">These are real lines from the run we did after adding the live source. Point at the freshness line: this is the check that caught the frozen mirror, and it is what keeps the pipeline honest. Idempotent loads mean running it twice does not duplicate rows.</aside>
+</section>
+
+<!-- ================= 12 OPS + GOVERNANCE (0:50) ================= -->
+<section class="slide" data-time="0:50">
+  <div class="kicker reveal"><i></i><b>12</b> Observability, governance, cost</div>
+  <h2 class="reveal" style="font-size:78px">We know when it breaks, <em>and what it costs</em>.</h2>
+  <div class="cols reveal" style="grid-template-columns:1.4fr 1fr;margin-top:28px;gap:40px">
+    <figure class="shot" style="aspect-ratio:3008/1344" data-file="img/cloudwatch.png">
+      <img src="img/cloudwatch.png" alt="CloudWatch dashboard">
+      <div class="ph"><strong>SCREENSHOT 6: cloudwatch.png</strong>AWS console → CloudWatch → Dashboards → "careersignal" (requests, healthy tasks, refresh job).</div></figure>
+    <div>
+      <table>
+        <tr><td class="m">Alarms</td><td>8 → SNS email (site down, 5xx, refresh failed, <b>stale source</b>, DB)</td></tr>
+        <tr><td class="m">Catalog</td><td>12 datasets: owner, license, sensitivity, retention, PII</td></tr>
+        <tr><td class="m">Access</td><td><b>app_ro</b> SELECT only · <b>etl_rw</b> no DDL · RDS private</td></tr>
+        <tr><td class="m">Cost</td><td>≈ $30/mo app + ≈ $15–20/mo DB · $50 budget alarm</td></tr>
+      </table>
+      <pre style="margin-top:22px;font-size:21px"><span class="c"># teardown after grading</span>
+aws cloudformation delete-stack \
+  --stack-name careersignal-app</pre>
+    </div>
+  </div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>12 / OPS · docs/cost_iam_teardown.md</span></div>
+  <aside class="notes-src">Costs are estimates from published rates, not a bill. Full IAM table and every teardown command are in docs/cost_iam_teardown.md (see backup slide).</aside>
+</section>
+
+<!-- ================= 12 TRADE-OFFS (0:50) ================= -->
+<section class="slide" data-time="0:50">
+  <div class="kicker reveal"><i></i><b>13</b> Trade-offs and limits</div>
+  <h2 class="reveal" style="font-size:78px">Decisions we made, <em>and what we would fix</em>.</h2>
+  <div class="cols reveal" style="grid-template-columns:1fr 1fr;margin-top:34px;gap:48px">
+    <div class="card">
+      <h3 style="font-size:36px;margin-bottom:14px">Why this design</h3>
+      <ul class="dot">
+        <li style="font-size:27px">Fargate over EC2: no servers to patch, runs the same image as CI</li>
+        <li style="font-size:27px">Scheduled Fargate task inside the VPC: DB stays private</li>
+        <li style="font-size:27px">Graph only where it wins; MySQL for aggregates</li>
+        <li style="font-size:27px">Indeed over paid Adzuna: free, daily, state + sector</li>
+        <li style="font-size:27px">No NAT gateway: saves ≈ $32/mo, SG still blocks inbound</li>
+      </ul>
+    </div>
+    <div class="card dark">
+      <h3 style="font-size:36px;margin-bottom:14px">Limits we state openly</h3>
+      <ul class="dot">
+        <li style="font-size:27px">No entry-level split in Indeed, so Q2 is overall postings</li>
+        <li style="font-size:27px">WARN industry is a keyword guess (≈ 32% mapped)</li>
+        <li style="font-size:27px">SOC → sector mapping is heuristic</li>
+        <li style="font-size:27px">HTTP only (no domain / certificate yet)</li>
+        <li style="font-size:27px">Aura Free pauses when idle</li>
+      </ul>
+    </div>
+  </div>
+  <div class="say reveal">Next we would add HTTPS with a domain, a better industry mapping for layoffs, and an entry-level data source so Q2 can answer the question we really care about.</div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>13 / TRADE-OFFS</span></div>
+  <aside class="notes-src">This slide earns the "Architecture and trade-off justification" points. Say each limit plainly; it builds trust.</aside>
+</section>
+
+<!-- ================= 13 Q&A ================= -->
+<section class="slide s-end" data-time="end" data-theme="dark">
+  <div class="kicker reveal"><i></i><b style="color:var(--paper)">Thank you</b></div>
+  <h2 class="reveal" data-split>Questions?</h2>
+  <p class="reveal" style="font-size:36px;margin-top:40px">CareerSignal · live at <a class="mono" style="color:#ff8a6e" href="http://careersignal-app-34955049.us-east-2.elb.amazonaws.com" target="_blank" rel="noopener">careersignal-app-34955049.us-east-2.elb.amazonaws.com</a></p>
+  <p class="reveal mono" style="font-size:26px;margin-top:20px;color:#a49b88">Code, ER diagrams, SQL, IaC and docs: github.com/clooneylu/careersignal</p>
+  <div class="foot" style="color:#8b8374"><span>CAREERSIGNAL</span><span>BACKUP SLIDES FOLLOW</span></div>
+  <aside class="notes-src">Likely questions: why Neo4j? how do you avoid causal claims? what happens if a source changes format? how does it fail safely? how much does it cost?</aside>
+</section>
+
+<!-- ================= B1 BACKUP: IAM, COST, CLEANUP ================= -->
+<section class="slide" data-time="backup">
+  <div class="backup-tag">BACKUP</div>
+  <div class="kicker reveal"><i></i><b>B1</b> Security, cost, cleanup</div>
+  <h2 class="reveal" style="font-size:70px">Least privilege, <em>on paper and in AWS</em>.</h2>
+  <div class="cols reveal" style="grid-template-columns:1.25fr 1fr;margin-top:26px;gap:44px">
+    <table>
+      <tr><th>Principal</th><th>Allowed</th></tr>
+      <tr><td>App task role</td><td>nothing (app calls no AWS API)</td></tr>
+      <tr><td>App execution role</td><td>pull image, logs, read 2 SSM secrets</td></tr>
+      <tr><td>Refresh task role</td><td>s3:PutObject on the lake bucket</td></tr>
+      <tr><td>DB user app_ro</td><td>SELECT on careersignal.*</td></tr>
+      <tr><td>DB user etl_rw</td><td>SELECT, INSERT, UPDATE, DELETE (no DDL)</td></tr>
+      <tr><td>GitHub deploy role</td><td>ECR push, ECS update, PassRole (OIDC, no keys)</td></tr>
+      <tr><td>Network</td><td>RDS private; 3306 only from the two task SGs</td></tr>
+    </table>
+    <div>
+      <div class="card" style="padding:14px 24px"><b class="mono" style="color:var(--signal);font-size:20px">COST PER MONTH (estimates from published rates)</b><div class="chart" id="ch-cost-split" style="height:250px"></div></div>
+      <pre style="margin-top:20px;font-size:19px">aws cloudformation delete-stack --stack-name careersignal-monitoring
+aws cloudformation delete-stack --stack-name careersignal-app
+aws cloudformation delete-stack --stack-name careersignal-refresh
+aws rds delete-db-instance --db-instance-identifier careersignal-db \
+  --skip-final-snapshot --delete-automated-backups</pre>
+    </div>
+  </div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>B1 / SECURITY · COST · CLEANUP</span></div>
+</section>
+
+<!-- ================= B2 BACKUP: DATA QUALITY ================= -->
+<section class="slide" data-time="backup">
+  <div class="backup-tag">BACKUP</div>
+  <div class="kicker reveal"><i></i><b>B2</b> Data quality rules</div>
+  <h2 class="reveal" style="font-size:70px">Rules, rejections, <em>and an audit trail</em>.</h2>
+  <div class="cols reveal" style="grid-template-columns:1fr 1fr;margin-top:30px;gap:48px">
+    <table>
+      <tr><th>Rule (WARN example)</th><th>Type</th></tr>
+      <tr><td class="m">not_null:company_name</td><td>nulls</td></tr>
+      <tr><td class="m">valid:state</td><td>domain</td></tr>
+      <tr><td class="m">not_null:date</td><td>nulls</td></tr>
+      <tr><td class="m">range:date_2000_to_next_year</td><td>range</td></tr>
+      <tr><td class="m">range:employees_0_to_100000</td><td>range</td></tr>
+      <tr><td class="m">dup:company_state_date_count</td><td>duplicates</td></tr>
+    </table>
+    <div>
+      <p style="font-size:29px">Every rejected row is stored in <code>dq_reject</code> with the rule name and the row as JSON. Each load writes counts to <code>etl_run_log</code>.</p>
+      <p style="font-size:29px;margin-top:18px">Loads are idempotent: a NULL-safe MD5 dedupe key plus <code>INSERT IGNORE</code> means a retry never duplicates rows.</p>
+      <figure class="shot" style="height:300px;margin-top:22px" data-file="img/dq_reject.png"><img src="img/dq_reject.png" alt="Reject summary"><div class="ph"><strong>OPTIONAL SCREENSHOT: dq_reject.png</strong>App tab "Data and sources": reject summary table.</div></figure>
+    </div>
+  </div>
+  <div class="foot"><span>CAREERSIGNAL</span><span>B2 / DATA QUALITY</span></div>
+</section>
+
+<div class="explorer" id="explorer">
+  <div class="ex-title"><small>Neo4j · occupation–skill graph</small>867 occupations · 33 skills · 4,353 edges</div>
+  <button class="ex-close" id="exClose" type="button">ESC · CLOSE</button>
+  <div class="ex-hud" id="exHud">Hover a dot to read the job. Click it to light up its skills. Drag to rotate · scroll to zoom.</div>
+  <div class="ex-legend">low AI usage<i style="background:#4fb8ad"></i><br>high AI usage<i style="background:#ff6a45"></i><br>no skill links<i style="background:#5c5547"></i></div>
+  <div class="ex-tip" id="exTip"></div>
+</div>
+</main>
+</div>
+
+<div class="counter" id="counter"></div>
+<div class="deck-ui"><div class="notes" id="notes"></div><div class="progress"><div id="bar"></div></div></div>
+
+<script>
+/* ===========================================================================
+   DECK CONTROLLER + GSAP FLOW + ECHARTS + THREE.JS
+   Keys: arrows / Space / PageUp / PageDown = move · N = notes+timing · E = edit text · F = fullscreen
+   Libraries live in ./vendor so the deck works offline. If a library fails to load,
+   the slide still shows its content (no animation / no chart).
+   =========================================================================== */
+const HAS_GSAP = typeof gsap !== 'undefined';
+const HAS_ECH  = typeof echarts !== 'undefined';
+const HAS_THREE= typeof THREE !== 'undefined';
+if (HAS_GSAP) document.documentElement.classList.add('gsap-on');
+const NAMES = ['title','problem','dq','arch','er','graph','sql','findings','demo','cicd','logs','ops','trade','end','b1','b2'];
+const C = {ink:'#14110F', ink2:'#4A443C', paper:'#F3EEE3', sig:'#D9482B', teal:'#1E6F68', rule:'#CFC6B2'};
+const MONO = 'IBM Plex Mono, Menlo, monospace', SERIF = 'Newsreader, Georgia, serif';
+
+/* ---------- split text into characters (for the headline reveals) ---------- */
+function wrapTyping(el){                              // every character of a code block becomes a hidden span; GSAP "types" them in
+  const walk = (node) => {
+    Array.from(node.childNodes).forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        Array.from(n.textContent).forEach(ch => { const sp = document.createElement('span'); sp.className='tc'; sp.textContent = ch; frag.appendChild(sp); });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) walk(n);
+    });
+  };
+  walk(el);
+}
+function splitChars(el){
+  const walk = (node) => {
+    Array.from(node.childNodes).forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        Array.from(n.textContent).forEach(ch => { const sp = document.createElement('span'); sp.className='char'; sp.textContent = ch===' ' ? ' ' : ch; frag.appendChild(sp); });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) walk(n);
+    });
+  };
+  walk(el);
+}
+
+/* ---------- ECharts: one option builder per chart; setOption(..., true) replays the animation ---------- */
+const charts = {};
+function barOpt(label, vals, unit){
+  return {
+    animationDuration: 1300, animationEasing: 'cubicOut',
+    grid: {left: 8, right: 8, top: 56, bottom: 36},
+    title: {text: label, left: 'center', top: 0, textStyle: {fontFamily: MONO, fontSize: 19, fontWeight: 500, color: C.ink2}},
+    xAxis: {type: 'category', data: ['Before','After'], axisTick: {show:false}, axisLine: {lineStyle:{color:C.ink}}, axisLabel: {fontFamily: MONO, fontSize: 20, color: C.ink}},
+    yAxis: {type: 'value', show: false, max: vals[0]*1.25},
+    series: [{type:'bar', barWidth: 92, data: [
+        {value: vals[0], itemStyle:{color:C.ink2}}, {value: vals[1], itemStyle:{color:C.sig}}],
+      label: {show:true, position:'top', fontFamily: SERIF, fontSize: 34, fontWeight: 600, color: C.ink, formatter: p => p.value.toLocaleString() + unit}}]
+  };
+}
+const chartDefs = {
+  'ch-dq': () => ({
+    animationDuration: 1500, animationEasing: 'cubicOut',
+    series: [{type:'pie', radius:['68%','92%'], center:['50%','50%'], startAngle: 90, avoidLabelOverlap:false, label:{show:false}, labelLine:{show:false},
+      itemStyle:{borderColor:C.paper, borderWidth:4},
+      data:[{value:59009,name:'Passed',itemStyle:{color:C.teal}},{value:3121,name:'Rejected',itemStyle:{color:C.sig}}]}],
+    graphic: [
+      {type:'text', left:'center', top:'37%', style:{text:'95.0%', font:'600 54px '+SERIF, fill:C.ink}},
+      {type:'text', left:'center', top:'59%', style:{text:'rows passed', font:'20px '+MONO, fill:C.ink2}}]
+  }),
+  'ch-time': () => barOpt('SERVER TIME', [9.1, 3.9], ' ms'),
+  'ch-cost': () => barOpt('OPTIMIZER COST', [1736, 781], ''),
+  'ch-cost-split': () => ({
+    animationDuration: 1400,
+    legend: {orient:'vertical', right: 6, top:'middle', icon:'rect', itemWidth:14, itemHeight:14, textStyle:{fontFamily:MONO, fontSize:17, color:C.ink}},
+    series: [{type:'pie', radius:['52%','80%'], center:['34%','52%'], label:{show:false}, itemStyle:{borderColor:C.paper, borderWidth:3},
+      data:[{value:14,name:'Fargate app $14',itemStyle:{color:C.teal}},{value:16,name:'Load balancer $16',itemStyle:{color:C.ink}},
+            {value:17.5,name:'RDS $15-20',itemStyle:{color:C.sig}},{value:0.6,name:'jobs + monitoring $0.6',itemStyle:{color:'#b9ad92'}}]}],
+    graphic:[{type:'text', left:'21%', top:'38%', style:{text:'~ $48', font:'600 34px '+SERIF, fill:C.ink, textAlign:'center'}}]
+  })
+};
+function initCharts(){
+  if(!HAS_ECH) return;
+  Object.keys(chartDefs).forEach(id => { const el = document.getElementById(id); if(el) charts[id] = echarts.init(el, null, {renderer:'canvas'}); });
+}
+function playChart(id){ const c = charts[id]; if(!c) return; c.clear(); c.setOption(chartDefs[id](), true); }
+
+/* ---------- THREE.JS: simplified occupation-skill graph (drag to rotate; highlights one career at a time) ---------- */
+const Graph3D = (() => {
+  const OCC = ['Data Scientists','Software Developers','Statisticians','Operations Research','Financial Analysts','Market Research','Database Architects','Management Analysts'];
+  const SKL = ['Mathematics','Programming','Critical Thinking','Problem Solving','Systems Analysis','Reading Comp.','Active Learning','Decision Making','Writing','Speaking'];
+  const EDGES = [[0,1,2,3,4,6],[1,2,3,4,6,0],[2,0,2,3,7,5],[3,0,2,3,4,7],[4,0,2,7,5,8],[5,2,5,7,8,9],[6,1,2,3,4,6],[7,2,3,7,8,9]]
+    .map(r => [r[0], r.slice(1)]);
+  let ready=false, running=false, renderer, scene, camera, group, nodes=[], edges=[], sel=0, timer=null, drag=null, rotY=0, rotX=.25, raf=0;
+  const fib = (i,n,r) => { const y = 1 - (i/(n-1))*2, rad = Math.sqrt(1-y*y), th = Math.PI*(3-Math.sqrt(5))*i; return new THREE.Vector3(Math.cos(th)*rad*r, y*r, Math.sin(th)*rad*r); };
+  function label(text, color, size){
+    const cv = document.createElement('canvas'); cv.width=512; cv.height=96; const g = cv.getContext('2d');
+    g.font = '500 '+size+'px '+MONO; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=color; g.fillText(text, 256, 48);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv), transparent:true, depthTest:false}));
+    sp.scale.set(5.2, 0.98, 1); sp.renderOrder = 10; return sp;
+  }
+  function init(){
+    const box = document.getElementById('graph3d'); if(!box || !HAS_THREE) return;
+    const W = box.clientWidth, H = box.clientHeight;
+    try { renderer = new THREE.WebGLRenderer({antialias:true, alpha:true}); } catch(e){ return; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2)); renderer.setSize(W, H); box.insertBefore(renderer.domElement, box.firstChild);
+    scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(42, W/H, .1, 100); camera.position.set(0,0,19);
+    group = new THREE.Group(); scene.add(group);
+    OCC.forEach((name,i) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(.34,24,24), new THREE.MeshBasicMaterial({color:0x1E6F68}));
+      m.position.copy(fib(i,OCC.length,6.2)); group.add(m);
+      const l = label(name,'#14110F',40); l.position.copy(m.position).add(new THREE.Vector3(0,.95,0)); group.add(l);
+      nodes.push({mesh:m, kind:'occ', label:l});
+    });
+    SKL.forEach((name,i) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(.24,20,20), new THREE.MeshBasicMaterial({color:0xD9482B}));
+      m.position.copy(fib(i,SKL.length,3.1)); group.add(m);
+      const l = label(name,'#D9482B',34); l.scale.set(4.2,.8,1); l.position.copy(m.position).add(new THREE.Vector3(0,.7,0)); group.add(l);
+      nodes.push({mesh:m, kind:'skill', label:l});
+    });
+    EDGES.forEach(([o, skills]) => skills.forEach(k => {
+      const a = nodes[o].mesh.position, b = nodes[OCC.length+k].mesh.position;
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]), new THREE.LineBasicMaterial({color:0x14110F, transparent:true, opacity:.16}));
+      group.add(line); edges.push({line:line, occ:o, skill:k});
+    }));
+    box.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY}; box.setPointerCapture(e.pointerId); box.style.cursor='grabbing'; });
+    box.addEventListener('pointermove', e => { if(!drag) return; rotY += (e.clientX-drag.x)*.008; rotX += (e.clientY-drag.y)*.006; rotX=Math.max(-1.2,Math.min(1.2,rotX)); drag={x:e.clientX,y:e.clientY}; });
+    const up = () => { drag=null; box.style.cursor='grab'; }; box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    ready = true; highlight(0, true);
+  }
+  function highlight(i, instant){
+    sel = i; const mates = new Set(); const mine = new Set(EDGES[i][1]);
+    EDGES.forEach(([o,sk]) => { if(o!==i && sk.some(k => mine.has(k))) mates.add(o); });
+    edges.forEach(e => { const on = e.occ===i; e.line.material.color.set(on ? 0xD9482B : 0x14110F); e.line.material.opacity = on ? .95 : .12; });
+    nodes.forEach((n,idx) => {
+      const isSel = idx===i, isMate = mates.has(idx), isMySkill = idx>=OCC.length && mine.has(idx-OCC.length);
+      const sc = isSel ? 2.1 : (isMate||isMySkill) ? 1.5 : 1;
+      if (HAS_GSAP && !instant) gsap.to(n.mesh.scale, {x:sc,y:sc,z:sc,duration:.6,ease:'back.out(2)'}); else n.mesh.scale.set(sc,sc,sc);
+      n.label.material.opacity = (n.kind==='occ' && !isSel && !isMate) ? .35 : 1; });
+    const el = document.getElementById('graph-sel'); if(el) el.textContent = '> ' + OCC[i] + ': ' + mates.size + ' adjacent careers';
+  }
+  function loop(){ if(!running) return; raf = requestAnimationFrame(loop);
+    if(!drag) rotY += .003; group.rotation.y = rotY; group.rotation.x = rotX; renderer.render(scene, camera); }
+  return {
+    init: init,
+    start(){ if(!ready) return; running = true; cancelAnimationFrame(raf); loop();
+      clearInterval(timer); timer = setInterval(() => highlight((sel+1)%OCC.length), 2600);
+      if (HAS_GSAP) gsap.fromTo(group.scale, {x:.2,y:.2,z:.2}, {x:1,y:1,z:1,duration:1.4,ease:'expo.out'}); },
+    stop(){ running = false; clearInterval(timer); cancelAnimationFrame(raf); }
+  };
+})();
+
+
+/* ---------- BACKGROUND NETWORK: drifting nodes joined by faint lines (behind every slide) ---------- */
+const BgFX = (() => {
+  const cv = document.getElementById('bgfx'); if (!cv) return {mode(){}};
+  const g = cv.getContext('2d'); const N = 78, W = 1920, H = 1080, pts = [];
+  for (let i = 0; i < N; i++) pts.push({x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.42, vy:(Math.random()-.5)*.42, hot:Math.random()<.12});
+  let dark = false, raf = 0;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw(){
+    g.clearRect(0,0,W,H);
+    const line = dark ? '243,238,227' : '20,17,15', a = dark ? .17 : .12;
+    for (let i = 0; i < N; i++) { const p = pts[i];
+      if (!still) { p.x += p.vx; p.y += p.vy; if (p.x<-20) p.x=W+20; if (p.x>W+20) p.x=-20; if (p.y<-20) p.y=H+20; if (p.y>H+20) p.y=-20; }
+      for (let j = i+1; j < N; j++) { const q = pts[j], dx = p.x-q.x, dy = p.y-q.y, d = dx*dx+dy*dy;
+        if (d < 36100) { g.strokeStyle = 'rgba('+line+','+(a*(1-d/36100))+')'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(q.x,q.y); g.stroke(); } } }
+    for (const p of pts) { g.fillStyle = p.hot ? 'rgba(217,72,43,.55)' : 'rgba('+line+','+(dark?.4:.28)+')'; g.beginPath(); g.arc(p.x,p.y,p.hot?4.5:3,0,6.283); g.fill(); }
+    if (!still) raf = requestAnimationFrame(draw);
+  }
+  draw();
+  return { mode(m){ dark = (m === 'dark'); if (still) draw(); } };
+})();
+
+/* ---------- typewriter helper for code / terminal blocks (every char is a .tc span) ---------- */
+function typeText(tl, pre, at, dur){
+  const chars = pre.querySelectorAll('.tc'); gsap.set(chars, {opacity:0});
+  const t = {n:0}; let shown = 0;
+  tl.to(t, {n:chars.length, duration:dur, ease:'none', onUpdate(){
+      const k = Math.min(chars.length, Math.floor(t.n));
+      for (let j = shown; j < k; j++) chars[j].style.opacity = 1;
+      if (shown>0 && chars[shown-1]) chars[shown-1].classList.remove('caret');
+      if (k>0 && k<chars.length) chars[k-1].classList.add('caret');
+      shown = Math.max(shown, k);
+    }, onComplete(){ pre.querySelectorAll('.caret').forEach(c => c.classList.remove('caret')); }}, at);
+}
+
+/* ---------- FULL-SCREEN 3D EXPLORER: the real graph (867 occupations, 33 skills, 4,353 edges) ---------- */
+const Explorer = (() => {
+  let built=false, isOpen=false, renderer, scene, camera, group, pts, lines, hlLines, ray, drag=null, rotY=0, rotX=.35, zoom=30, raf=0;
+  let hover=-1, sel=-1, data, occPos=[], skillPos=[], occSkills=[], moved=0;
+  const el = () => document.getElementById('explorer');
+  const fib = (i,n,r) => { const y = 1-(i/(n-1))*2, rad = Math.sqrt(1-y*y), th = Math.PI*(3-Math.sqrt(5))*i; return new THREE.Vector3(Math.cos(th)*rad*r, y*r, Math.sin(th)*rad*r); };
+  function sprite(text){
+    const cv = document.createElement('canvas'); cv.width=512; cv.height=80; const g = cv.getContext('2d');
+    g.font = '500 34px '+MONO; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#F3EEE3'; g.fillText(text, 256, 40);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv), transparent:true, depthTest:false}));
+    sp.scale.set(5.4, .84, 1); sp.renderOrder = 10; return sp;
+  }
+  function build(){
+    data = window.GRAPH_DATA; if (!data || !HAS_THREE) return false;
+    try { renderer = new THREE.WebGLRenderer({antialias:true, alpha:true}); } catch(e){ return false; }
+    renderer.setPixelRatio(1); renderer.setSize(1920,1080); el().insertBefore(renderer.domElement, el().firstChild);
+    scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(45, 1920/1080, .1, 200); camera.position.set(0,0,zoom);
+    group = new THREE.Group(); scene.add(group);
+    const S = data.skills.length, N = data.occ.length;
+    data.skills.forEach((n,i) => { skillPos.push(fib(i,S,8.6)); });
+    occSkills = Array.from({length:N}, () => []); data.edges.forEach(e => occSkills[e[0]].push(e[1]));
+    let seed = 11; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+    const P = new Float32Array(N*3), Col = new Float32Array(N*3);
+    const maxAi = Math.max.apply(null, data.occ.map(o => o[2])) || 1;
+    const lo = new THREE.Color(0x4fb8ad), hi = new THREE.Color(0xff6a45), none = new THREE.Color(0x5c5547);
+    for (let i = 0; i < N; i++) {
+      const ks = occSkills[i]; const v = new THREE.Vector3();
+      if (ks.length) { ks.forEach(k => v.add(skillPos[k])); v.divideScalar(ks.length); v.normalize().multiplyScalar(4 + rnd()*3.8);
+        v.add(new THREE.Vector3(rnd()-.5, rnd()-.5, rnd()-.5).multiplyScalar(1.1)); }
+      else { v.set(rnd()-.5, rnd()-.5, rnd()-.5).normalize().multiplyScalar(11 + rnd()*3); }
+      occPos.push(v); P.set([v.x,v.y,v.z], i*3);
+      const c = ks.length ? lo.clone().lerp(hi, Math.min(1, data.occ[i][2]/maxAi)) : none; Col.set([c.r,c.g,c.b], i*3);
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P,3)); geo.setAttribute('color', new THREE.BufferAttribute(Col,3));
+    pts = new THREE.Points(geo, new THREE.PointsMaterial({size:.3, vertexColors:true, sizeAttenuation:true, transparent:true, opacity:.95, depthWrite:false}));
+    group.add(pts);
+    const L = new Float32Array(data.edges.length*6);
+    data.edges.forEach((e,i) => { const a = occPos[e[0]], b = skillPos[e[1]]; L.set([a.x,a.y,a.z,b.x,b.y,b.z], i*6); });
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(L,3));
+    lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color:0xF3EEE3, transparent:true, opacity:.055, depthWrite:false}));
+    group.add(lines);
+    hlLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color:0xff6a45, transparent:true, opacity:.95, depthTest:false}));
+    hlLines.renderOrder = 5; group.add(hlLines);
+    data.skills.forEach((n,i) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(.26,16,16), new THREE.MeshBasicMaterial({color:0xff6a45})); m.position.copy(skillPos[i]); group.add(m);
+      const l = sprite(n); l.position.copy(skillPos[i]).add(new THREE.Vector3(0,.8,0)); group.add(l);
+    });
+    ray = new THREE.Raycaster(); ray.params.Points.threshold = .28;
+    const box = el(); const tip = document.getElementById('exTip');
+    const rect = () => renderer.domElement.getBoundingClientRect();
+    box.addEventListener('pointerdown', e => { if (e.target.closest('.ex-close')) return; drag = {x:e.clientX, y:e.clientY}; moved = 0; box.setPointerCapture(e.pointerId); box.style.cursor='grabbing'; });
+    box.addEventListener('pointermove', e => {
+      if (drag) { const dx = e.clientX-drag.x, dy = e.clientY-drag.y; moved += Math.abs(dx)+Math.abs(dy); rotY += dx*.006; rotX = Math.max(-1.3, Math.min(1.3, rotX + dy*.005)); drag = {x:e.clientX, y:e.clientY}; }
+      const r = rect(), sx = 1920/r.width, sy = 1080/r.height;
+      const nx = ((e.clientX-r.left)/r.width)*2-1, ny = -(((e.clientY-r.top)/r.height)*2-1);
+      ray.setFromCamera({x:nx, y:ny}, camera); const hit = ray.intersectObject(pts)[0]; hover = hit ? hit.index : -1;
+      if (hover >= 0) { const o = data.occ[hover]; tip.textContent = o[0] + ' · AI ' + o[2] + '%'; tip.style.opacity = 1;
+        tip.style.left = Math.min(1500,(e.clientX-r.left)*sx + 18) + 'px'; tip.style.top = ((e.clientY-r.top)*sy + 18) + 'px'; }
+      else tip.style.opacity = 0;
+    });
+    const up = () => { if (drag && moved < 6) pick(hover); drag = null; box.style.cursor='grab'; };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', () => { drag=null; });
+    box.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); zoom = Math.max(14, Math.min(48, zoom + e.deltaY*.03)); }, {passive:false});
+    document.getElementById('exClose').addEventListener('click', close);
+    return true;
+  }
+  function pick(i){
+    sel = i; const hud = document.getElementById('exHud');
+    if (i < 0) { hlLines.geometry.setFromPoints([]); hud.innerHTML = 'Hover a dot to read the job. Click it to light up its skills. Drag to rotate · scroll to zoom.'; return; }
+    const o = data.occ[i], ks = occSkills[i], seg = [];
+    ks.forEach(k => { seg.push(occPos[i], skillPos[k]); }); hlLines.geometry.setFromPoints(seg);
+    hud.innerHTML = '<b>' + o[0] + '</b> · AI usage ' + o[2] + '%<br>' + (ks.length ? ks.length + ' skills: ' + ks.slice(0,6).map(k => data.skills[k]).join(', ') + (ks.length>6 ? ' …' : '') : 'no skill above the importance cut-off');
+  }
+  function loop(){ if (!isOpen) return; raf = requestAnimationFrame(loop);
+    if (!drag) rotY += .0013; group.rotation.y = rotY; group.rotation.x = rotX; camera.position.z += (zoom - camera.position.z)*.12; renderer.render(scene, camera); }
+  function open(){ if (!built) built = build(); if (!built) return; isOpen = true; el().classList.add('open'); cancelAnimationFrame(raf); loop();
+    if (HAS_GSAP) gsap.fromTo(group.scale, {x:.25,y:.25,z:.25}, {x:1,y:1,z:1,duration:1.6,ease:'expo.out'}); }
+  function close(){ isOpen = false; el().classList.remove('open'); cancelAnimationFrame(raf); const t = document.getElementById('exTip'); if (t) t.style.opacity = 0; }
+  return { open: open, close: close, isOpen: () => isOpen };
+})();
+
+/* ---------- per-slide GSAP choreography (runs on top of the generic "everything slides up" entrance) ---------- */
+const MOTION = {
+  title(s, tl){
+    tl.from(s.querySelectorAll('.char'), {yPercent:110, rotateX:-70, opacity:0, duration:1, stagger:.045, ease:'expo.out'}, 0.1)
+      .from(s.querySelectorAll('.wave path'), {strokeDashoffset:2400, duration:3, ease:'power2.inOut', stagger:.25}, 0.2)
+      .fromTo(s.querySelector('.wave'), {y:0}, {y:-16, duration:3.2, ease:'sine.inOut', yoyo:true, repeat:-1}, 3);
+  },
+  problem(s, tl){
+    tl.from(s.querySelectorAll('.tag'), {scale:.4, opacity:0, duration:.6, stagger:.12, ease:'back.out(2.2)'}, '-=0.4')
+      .from(s.querySelectorAll('ul.dot li'), {x:-50, opacity:0, duration:.7, stagger:.18}, '-=0.2');
+  },
+  dq(s, tl){
+    tl.from(s.querySelectorAll('table tr'), {x:-40, opacity:0, duration:.6, stagger:.12}, 0.4)
+      .from(s.querySelectorAll('.flow .node'), {y:30, opacity:0, duration:.6, stagger:.3}, 0.6)
+      .fromTo(s.querySelector('.packet'), {left:'0%', opacity:1}, {left:'96%', duration:1.8, ease:'power1.inOut'}, 1.2)
+      .to(s.querySelector('.packet'), {opacity:0, duration:.3}, '>')
+      .call(() => playChart('ch-dq'), null, 1.0);
+  },
+  arch(s, tl){
+    tl.from(s.querySelectorAll('.col'), {y:50, opacity:0, duration:.7, stagger:.22}, 0.5)
+      .from(s.querySelectorAll('.col .b'), {scale:.85, opacity:0, duration:.5, stagger:.07, ease:'back.out(1.6)'}, 0.7)
+      .fromTo(s.querySelector('.scan'), {left:'0%', opacity:1}, {left:'99%', duration:3.2, ease:'power1.inOut'}, 1.6)
+      .to(s.querySelector('.scan'), {opacity:0, duration:.4}, '>')
+      .from(s.querySelectorAll('.lane > *'), {x:-30, opacity:0, duration:.5, stagger:.07}, 2.4);
+    const arch = s.querySelector('.arch'), w = arch.offsetWidth, h = arch.offsetHeight;
+    s.querySelectorAll('.fdot').forEach((d, i) => {                       // data packets streaming through the pipeline
+      gsap.set(d, {y: 70 + ((i * 97) % Math.max(120, h - 110)), x: 0, opacity: .9});
+      tl.fromTo(d, {x:0}, {x:w, duration:3.4 + (i%4)*.55, ease:'none', repeat:-1}, 2.2 + i*.28);
+    });
+  },
+  logs(s, tl){
+    tl.from(s.querySelectorAll('.card'), {x:80, opacity:0, duration:.7, stagger:.2}, 0.8);
+    typeText(tl, s.querySelector('pre[data-type]'), 0.9, 7.5);
+  },
+  er(s, tl){
+    const lines = Array.from(s.querySelectorAll('svg path')).filter(p => !p.hasAttribute('stroke-dasharray') && p.getTotalLength);
+    lines.forEach(p => { const L = p.getTotalLength(); gsap.set(p, {strokeDasharray:L, strokeDashoffset:L}); });
+    tl.from(s.querySelectorAll('svg rect'), {opacity:0, y:26, duration:.6, stagger:.05}, 0.3)
+      .from(s.querySelectorAll('svg text'), {opacity:0, duration:.5, stagger:.012}, 0.6)
+      .to(lines, {strokeDashoffset:0, duration:1.1, stagger:.08, ease:'power2.inOut'}, 1.0)
+      .from(s.querySelectorAll('svg path[stroke-dasharray]'), {opacity:0, duration:.6}, 2.0)
+      .from(s.querySelectorAll('.er-notes p'), {y:30, opacity:0, duration:.6, stagger:.18}, 1.8);
+  },
+  graph(s, tl){
+    const chars = s.querySelectorAll('pre[data-type] .tc');                 // typewriter: ~4.5 s for the whole query
+    gsap.set(chars, {opacity:0});
+    const typer = {n:0}; let shown = 0;
+    tl.to(typer, {n:chars.length, duration:4.5, ease:'none', onUpdate(){
+        const k = Math.min(chars.length, Math.floor(typer.n));
+        for (let j = shown; j < k; j++) chars[j].style.opacity = 1;
+        if (shown>0 && chars[shown-1]) chars[shown-1].classList.remove('caret');
+        if (k>0 && k<chars.length) chars[k-1].classList.add('caret');
+        shown = Math.max(shown, k);
+      }, onComplete(){ s.querySelectorAll('.caret').forEach(c => c.classList.remove('caret')); }}, 0.7)
+      .from(s.querySelector('.graphbox'), {scale:.92, opacity:0, duration:.9, ease:'power3.out'}, 0.4)
+      .call(() => Graph3D.start(), null, 0.8);
+    s.querySelectorAll('[data-count]').forEach(el => {
+      const end = +el.dataset.count, o = {v:0};
+      tl.to(o, {v:end, duration:1.6, ease:'power2.out', onUpdate:() => { el.textContent = Math.round(o.v).toLocaleString(); }}, 1.0);
+    });
+  },
+  sql(s, tl){
+    tl.from(s.querySelectorAll('table tr'), {x:-40, opacity:0, duration:.55, stagger:.14}, 0.5)
+      .call(() => { playChart('ch-time'); playChart('ch-cost'); }, null, 1.0)
+      .from(s.querySelector('.card'), {x:60, opacity:0, duration:.8, ease:'power3.out'}, 0.6);
+  },
+  findings(s, tl){
+    tl.from(s.querySelectorAll('.shot'), {scale:.9, y:50, opacity:0, duration:.9, stagger:.25, ease:'back.out(1.3)'}, 0.5);
+  },
+  demo(s, tl){
+    tl.from(s.querySelector('.url'), {clipPath:'inset(0 100% 0 0)', duration:1.2, ease:'power3.inOut'}, 0.5)
+      .from(s.querySelectorAll('.steps li'), {x:-60, opacity:0, duration:.6, stagger:.14}, 0.9)
+      .from(s.querySelector('#demoShot'), {rotateY:-35, x:120, opacity:0, transformPerspective:1400, duration:1.1, ease:'power3.out'}, 0.8);
+  },
+  cicd(s, tl){
+    tl.from(s.querySelectorAll('.flow .node'), {y:36, opacity:0, duration:.55, stagger:.28}, 0.5)
+      .fromTo(s.querySelector('.packet'), {left:'0%', opacity:1}, {left:'97%', duration:2.2, ease:'power1.inOut'}, 0.9)
+      .to(s.querySelector('.packet'), {opacity:0, duration:.3}, '>')
+      .to(s.querySelector('.flow .node.dk'), {scale:1.05, duration:.35, yoyo:true, repeat:1, ease:'power2.inOut'}, 3.1)
+      .from(s.querySelectorAll('.shot, .card'), {y:60, opacity:0, duration:.8, stagger:.18, ease:'power3.out'}, 1.6);
+  },
+  ops(s, tl){
+    tl.from(s.querySelector('.shot'), {x:-80, opacity:0, duration:.9, ease:'power3.out'}, 0.5)
+      .from(s.querySelectorAll('table tr'), {x:60, opacity:0, duration:.6, stagger:.16}, 0.8)
+      .from(s.querySelector('pre'), {clipPath:'inset(0 100% 0 0)', duration:1, ease:'power3.inOut'}, 1.8);
+  },
+  trade(s, tl){
+    const cards = s.querySelectorAll('.card');
+    tl.from(cards[0], {x:-100, opacity:0, duration:.9, ease:'power3.out'}, 0.5)
+      .from(cards[1], {x:100, opacity:0, duration:.9, ease:'power3.out'}, 0.6)
+      .from(s.querySelectorAll('.card li'), {opacity:0, y:14, duration:.5, stagger:.1}, 1.0);
+  },
+  end(s, tl){
+    tl.from(s.querySelectorAll('.char'), {yPercent:120, opacity:0, duration:1, stagger:.05, ease:'expo.out'}, 0.2);
+  },
+  b1(s, tl){
+    tl.from(s.querySelectorAll('table tr'), {x:-40, opacity:0, duration:.5, stagger:.1}, 0.5)
+      .call(() => playChart('ch-cost-split'), null, 0.9)
+      .from(s.querySelector('pre'), {clipPath:'inset(0 100% 0 0)', duration:1, ease:'power3.inOut'}, 1.2);
+  },
+  b2(s, tl){
+    tl.from(s.querySelectorAll('table tr'), {x:-40, opacity:0, duration:.5, stagger:.12}, 0.5);
+  }
+};
+
+class Deck{
+  constructor(){
+    this.slides = Array.from(document.querySelectorAll('.slide'));
+    this.i = -1; this.stage = document.getElementById('deckStage'); this.leaving = null;
+    document.querySelectorAll('[data-split]').forEach(splitChars);
+    document.querySelectorAll('pre[data-type]').forEach(wrapTyping);
+    this.slides.forEach((s,k) => {                       // big faint chapter number behind the content
+      const b = s.querySelector('.kicker b'); s.dataset.anim = NAMES[k] || '';
+      if (b && /^\d+$/.test(b.textContent.trim())) { const g=document.createElement('div'); g.className='ghost'; g.textContent=b.textContent.trim(); s.insertBefore(g, s.firstChild); }
+    });
+    initCharts(); Graph3D.init();
+    const eo = document.getElementById('exOpen'); if (eo) { eo.addEventListener('pointerdown', e => e.stopPropagation()); eo.addEventListener('click', () => Explorer.open()); }
+    this.scale(); addEventListener('resize',()=>this.scale());
+    addEventListener('keydown',e=>this.key(e));
+    let x0=null; addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+    addEventListener('touchend',e=>{ if(x0===null)return; const d=e.changedTouches[0].clientX-x0; if(Math.abs(d)>50) this.go(this.i+(d<0?1:-1)); x0=null;});
+    let lock=false; addEventListener('wheel',e=>{ if(lock||Math.abs(e.deltaY)<30||Explorer.isOpen()||document.querySelector('#graph3d:hover'))return; lock=true; this.go(this.i+(e.deltaY>0?1:-1)); setTimeout(()=>{lock=false;},800);},{passive:true});
+    document.querySelectorAll('.shot').forEach(f=>{const im=f.querySelector('img');
+      const ok=()=>f.classList.add('loaded'); if(im.complete&&im.naturalWidth) ok(); else im.addEventListener('load',ok);});
+    const h=parseInt(location.hash.slice(1)); this.go(isNaN(h)?0:h-1);
+  }
+  scale(){const f=Math.min(innerWidth/1920,innerHeight/1080);
+    this.stage.style.transform='translate('+((innerWidth-1920*f)/2)+'px,'+((innerHeight-1080*f)/2)+'px) scale('+f+')';}
+  key(e){
+    if(Explorer.isOpen()){ if(e.key==='Escape') Explorer.close(); return; }
+    if(e.target.isContentEditable) return;
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();this.go(this.i+1);}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.go(this.i-1);}
+    else if(e.key==='Home')this.go(0); else if(e.key==='End')this.go(this.slides.length-1);
+    else if(e.key==='n'||e.key==='N'){document.body.classList.toggle('show-notes');}
+    else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+    else if(e.key==='e'||e.key==='E'){const on=document.body.classList.toggle('edit-on');
+      this.stage.querySelectorAll('h2,h3,p,li,td,.fill').forEach(n=>{n.contentEditable=on;});}
+  }
+  finishLeaving(){                                   // snap any slide that is mid-exit
+    if(!this.leaving) return; const el = this.leaving.el, ctx = this.leaving.ctx;
+    if(HAS_GSAP){ gsap.killTweensOf(el); gsap.set(el,{clearProps:'all'}); }
+    if(ctx) ctx.revert(); el.querySelectorAll('.caret').forEach(c => c.classList.remove('caret')); el.classList.remove('active','visible'); this.leaving=null;
+  }
+  go(n){
+    n=Math.max(0,Math.min(n,this.slides.length-1)); if(n===this.i) return;
+    this.finishLeaving();
+    const prev=this.slides[this.i], next=this.slides[n], dir = n>this.i ? 1 : -1, first = this.i<0;
+    if(prev){ if(prev.dataset.anim==='graph') Graph3D.stop();
+      if(HAS_GSAP){ this.leaving={el:prev, ctx:prev._ctx};
+        gsap.to(prev,{opacity:0, x:-70*dir, duration:.35, ease:'power2.in', onComplete:()=>{ if(this.leaving&&this.leaving.el===prev) this.finishLeaving(); }});
+      } else { prev.classList.remove('active','visible'); } }
+    this.i=n;
+    if(HAS_GSAP){                                    // build the entrance BEFORE the slide becomes visible (no flash)
+      const name=next.dataset.anim; next._ctx = gsap.context(() => {
+        const tl = gsap.timeline({defaults:{ease:'power3.out'}});
+        tl.from(next.querySelectorAll('.reveal'), {y:44, opacity:0, duration:.85, stagger:.1}, first?0.2:0.25);
+        const gh = next.querySelector('.ghost'); if(gh) tl.from(gh, {x:120, opacity:0, duration:1.2, ease:'expo.out'}, 0.1);
+        if(MOTION[name]) MOTION[name](next, tl);
+      }, next);
+    }
+    next.classList.add('active','visible');
+    const darkSlide = next.dataset.theme === 'dark', bg = darkSlide ? '#14110F' : (next.dataset.bg || '#F3EEE3');
+    if (HAS_GSAP) (first ? gsap.set : gsap.to)(this.stage, first ? {backgroundColor:bg} : {backgroundColor:bg, duration:.5}); else this.stage.style.backgroundColor = bg;
+    BgFX.mode(darkSlide ? 'dark' : 'light');
+    if(HAS_GSAP && !first) gsap.fromTo(next,{x:90*dir,opacity:0},{x:0,opacity:1,duration:.55,ease:'power3.out',clearProps:'transform,opacity'});
+    history.replaceState(null,'','#'+(this.i+1));
+    document.getElementById('bar').style.width=((this.i+1)/this.slides.length*100)+'%';
+    document.getElementById('counter').textContent=(this.i+1)+' / '+this.slides.length;
+    const note=next.querySelector('.notes-src');
+    document.getElementById('notes').textContent='['+(next.dataset.time||'')+'] '+(note?note.textContent:'');
+    if(!HAS_GSAP){ ['ch-dq','ch-time','ch-cost','ch-cost-split'].forEach(id=>{ if(next.querySelector('#'+id)) playChart(id); }); if(next.dataset.anim==='graph') Graph3D.start(); }
+  }
+}
+new Deck();
+</script>
+<style>.notes-src{display:none}</style>
+</body>
+</html>
