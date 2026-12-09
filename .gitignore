@@ -9,3 +9,4 @@ __pycache__/
 *.zip
 Neo4j-*.txt
 .pytest_cache/
+.DS_Store
