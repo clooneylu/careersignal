@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CareerSignal: speaker script (5 speakers, about 10.5 minutes)</title>
+<title>CareerSignal: speaker script (5 speakers, 8 minutes)</title>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#F3EEE3;--ink:#14110F;--ink2:#4A443C;--rule:#CFC6B2;--sig:#D9482B;--teal:#1E6F68;
@@ -45,7 +45,7 @@ ul{margin:6px 0 6px 22px;padding:0}
 <div class="wrap">
 
 <h1>CareerSignal: speaker script</h1>
-<p class="sub">5 speakers · target 10 to 11 minutes (about 10:30) · English script, Chinese stage directions · about 135 words per minute</p>
+<p class="sub">5 speakers · target 8 minutes · English script, Chinese stage directions · about 135 words per minute (the whole script is about 1,050 words)</p>
 
 <div class="bar" id="filter">
   <span class="mono" style="font-size:13px">SHOW:</span>
@@ -66,14 +66,14 @@ ul{margin:6px 0 6px 22px;padding:0}
 <h2>0. Who speaks when</h2>
 <table>
 <tr><th>Speaker</th><th>Slides</th><th>Topic</th><th>Time</th></tr>
-<tr><td><span class="tag tA">A</span> <span class="nm" data-sp="A">Speaker A</span></td><td>1, 2, 3</td><td>Opening, problem, data and quality</td><td>2:00</td></tr>
-<tr><td><span class="tag tB">B</span> <span class="nm" data-sp="B">Speaker B</span></td><td>4, 5</td><td>Architecture, relational model</td><td>1:40</td></tr>
-<tr><td><span class="tag tC">C</span> <span class="nm" data-sp="C">Speaker C</span></td><td>6, then 9, 10, 11</td><td>Neo4j graph, live demo, CI/CD, real log</td><td>3:10</td></tr>
-<tr><td><span class="tag tD">D</span> <span class="nm" data-sp="D">Speaker D</span></td><td>7, 8</td><td>SQL and optimization, findings</td><td>1:35</td></tr>
-<tr><td><span class="tag tE">E</span> <span class="nm" data-sp="E">Speaker E</span></td><td>12, 13, 14</td><td>Operations, trade-offs, questions</td><td>1:45</td></tr>
-<tr><td colspan="3"><b>Total</b> (plus about 20 seconds of handoffs)</td><td><b>about 10:30</b></td></tr>
+<tr><td><span class="tag tA">A</span> <span class="nm" data-sp="A">Speaker A</span></td><td>1, 2, 3</td><td>Opening, problem, data and quality</td><td>1:30</td></tr>
+<tr><td><span class="tag tB">B</span> <span class="nm" data-sp="B">Speaker B</span></td><td>4, 5</td><td>Architecture, relational model</td><td>1:25</td></tr>
+<tr><td><span class="tag tC">C</span> <span class="nm" data-sp="C">Speaker C</span></td><td>6, then 9</td><td>Neo4j graph, live demo</td><td>1:40</td></tr>
+<tr><td><span class="tag tD">D</span> <span class="nm" data-sp="D">Speaker D</span></td><td>7, 8</td><td>SQL and optimization, findings</td><td>1:25</td></tr>
+<tr><td><span class="tag tE">E</span> <span class="nm" data-sp="E">Speaker E</span></td><td>10, 11, 12, 13, 14</td><td>CI/CD, real log, operations, trade-offs, questions</td><td>1:40 + Q&amp;A</td></tr>
+<tr><td colspan="3"><b>Total</b> (includes handoffs; questions come after)</td><td><b>8:00</b></td></tr>
 </table>
-<div class="note"><b>注意:</b>C 同学讲得最多(3 分 10 秒),并且要在第 6 页点按钮、第 9 页做现场演示,建议 C 多练几遍。D 讲完第 8 页后,把鼠标/键盘交给 C 做演示。如果想减轻 C 的负担,可以把第 11 页(35 秒)交给 E。</div>
+<div class="note"><b>8 分钟版改动:</b>① 总时长压到 8 分钟,每页时间都缩短了;② 原来 C 讲的第 10、11 页(CI/CD、真实日志)改给 E,这样 C 只讲第 6 页和第 9 页(演示),不会过载;③ 第 11 页(日志)变成 10 秒的"闪现页",不要等打字动画结束;④ 第 13 页要点减少了。顺序是 A → B → C → D → C(演示)→ E。D 讲完第 8 页后把鼠标/键盘交给 C 做演示;演示结束 C 回到幻灯片并按 →,E 接着讲。</div>
 
 <h2>1. Before you present (5 minutes before)</h2>
 <ul>
@@ -90,54 +90,54 @@ ul{margin:6px 0 6px 22px;padding:0}
 <!-- ================= 1 ================= -->
 <div class="slide A" data-sp="A">
 <h3>Slide 1 · Title</h3>
-<div class="meta"><span class="tag tA">A</span> <span class="nm" data-sp="A">Speaker A</span> · 0:20</div>
+<div class="meta"><span class="tag tA">A</span> <span class="nm" data-sp="A">Speaker A</span> · 0:15</div>
 <div class="cue"><b>屏幕</b> 黑色背景,"CareerSignal" 逐字翻出,红色信号线自己画出来。<br><b>操作</b> 等标题完全出现(约 2 秒)再开口,不要点任何东西。</div>
-<div class="say">Good morning, everyone. We are <span class="nm" data-sp="A">Speaker A</span> and team. This is CareerSignal: a live data product that shows where AI is reshaping jobs, and where layoffs and hiring are moving. Everything you will see today is deployed on AWS, and in a few minutes we will open it live.</div>
+<div class="say">Good morning, everyone. We are <span class="nm" data-sp="A">Speaker A</span> and team, and this is CareerSignal: a live data product that shows where AI is reshaping jobs, and where layoffs and hiring are moving. It is all deployed on AWS, and you will see it live in a few minutes.</div>
 <div class="hand">Press → once.</div>
 </div>
 
 <!-- ================= 2 ================= -->
 <div class="slide A" data-sp="A">
 <h3>Slide 2 · The problem</h3>
-<div class="meta"><span class="tag tA">A</span> <span class="nm" data-sp="A">Speaker A</span> · 0:45</div>
+<div class="meta"><span class="tag tA">A</span> <span class="nm" data-sp="A">Speaker A</span> · 0:35</div>
 <div class="cue"><b>屏幕</b> 左边三个标签弹出(New grads / Career switchers / Founders),右边卡片里 Q1 到 Q4 依次滑入;底部一句斜体话。<br><b>操作</b> 说到三类人时看着标签;说到四个问题时手指向右边卡片。</div>
-<div class="say">Think about three people: a new graduate, someone switching careers, and a founder. They all ask the same thing: where is the job market moving? Today the answer is scattered across AI-usage reports, layoff notices, and hiring data. We put it on one page that refreshes itself.<br><br>We organized the project around four questions. Which occupations use AI the most? Do high-exposure sectors post fewer jobs? Where do layoffs concentrate by state? And how do official layoff statistics compare with WARN notices? One rule throughout: we show correlations, never causes, because no source says a layoff was caused by AI.</div>
+<div class="say">Picture a new graduate, a career switcher and a founder. They all ask the same thing: where is the job market moving? The answer is scattered across AI-usage reports, layoff notices and hiring data, so we put it on one page that refreshes itself.<br><br>Four questions guide it: which occupations use AI most, whether exposed sectors post fewer jobs, where layoffs concentrate, and how official layoff statistics compare with WARN notices. One rule throughout: correlations, never causes.</div>
 <div class="hand">Press → once.</div>
 </div>
 
 <!-- ================= 3 ================= -->
 <div class="slide A" data-sp="A">
 <h3>Slide 3 · Ingestion and data quality</h3>
-<div class="meta"><span class="tag tA">A</span> <span class="nm" data-sp="A">Speaker A</span> · 0:55</div>
+<div class="meta"><span class="tag tA">A</span> <span class="nm" data-sp="A">Speaker A</span> · 0:40</div>
 <div class="cue"><b>屏幕</b> 左边数据源表一行行滑入;右边 Bronze → Silver → Gold,一个红点从左跑到右;下面环形图转出 95.0%;底部斜体字讲 WARN 冻结的事。<br><b>操作</b> 说 "every raw file is kept" 时看流程图;说 "59,009 of 62,130" 时看环形图。</div>
-<div class="say">We pull from five public sources: Anthropic's Economic Index and O*NET for AI exposure and skills, WARN notices for layoffs, BLS JOLTS for official layoffs and openings, and Indeed for job postings. Two of them update daily.<br><br>Every raw file is kept unchanged with its license and access date. That is bronze. We clean it in silver and load a star schema in gold. Each row goes through checks for nulls, duplicates and ranges, and anything that fails goes into a reject table. For WARN, 59,009 of 62,130 rows passed.<br><br>And this paid off: our freshness check caught that the main WARN mirror froze on September 25, so we added a live second source.</div>
+<div class="say">Five public sources feed it: Anthropic's Economic Index and O*NET for AI exposure and skills, WARN notices and BLS JOLTS for layoffs, and Indeed for job postings.<br><br>Raw files are kept untouched, that is bronze. We clean them in silver and load a star schema in gold. Rows that fail our checks go to a reject table: for WARN, 59,009 of 62,130 passed. And this paid off: our freshness check caught that the main WARN mirror froze in September, so we added a live second source.</div>
 <div class="hand">"<span class="nm" data-sp="B">Speaker B</span> will show how it all fits together." Press →.</div>
 </div>
 
 <!-- ================= 4 ================= -->
 <div class="slide B" data-sp="B">
 <h3>Slide 4 · Architecture</h3>
-<div class="meta"><span class="tag tB">B</span> <span class="nm" data-sp="B">Speaker B</span> · 0:55</div>
+<div class="meta"><span class="tag tB">B</span> <span class="nm" data-sp="B">Speaker B</span> · 0:50</div>
 <div class="cue"><b>屏幕</b> 五列从左到右依次出现,一条红色扫描线扫过,红点沿管线流动;下面两条:Delivery 和 Operate。<br><b>操作</b> 跟着扫描线从左往右讲,讲到 "database is private" 时停一下。</div>
-<div class="say">Here is the whole system, left to right. A scheduled job pulls the public sources: EventBridge starts a Fargate task every day. Raw and clean files land in S3. The gold layer lives in two stores: MySQL on RDS for the star schema, and Neo4j Aura for the occupation and skill graph.<br><br>Our Streamlit app runs on Fargate behind a load balancer and reads MySQL with a read-only user. The database is private: only the two Fargate tasks can reach it.<br><br>At the bottom, GitHub Actions ships code through ECR to ECS, and CloudWatch watches everything with alarms sent by email.</div>
+<div class="say">Here is the whole system, left to right. Every day, EventBridge starts a Fargate task that pulls the sources. Raw and clean files land in S3, and the gold layer lives in two stores: MySQL on RDS for the star schema, and Neo4j Aura for the skill graph.<br><br>Our Streamlit app runs on Fargate behind a load balancer and reads MySQL with a read-only user. The database is private: only those two Fargate tasks can reach it. At the bottom, GitHub Actions ships the code, and CloudWatch alarms email us.</div>
 <div class="hand">Press →.</div>
 </div>
 
 <!-- ================= 5 ================= -->
 <div class="slide B" data-sp="B">
 <h3>Slide 5 · Relational model</h3>
-<div class="meta"><span class="tag tB">B</span> <span class="nm" data-sp="B">Speaker B</span> · 0:45</div>
+<div class="meta"><span class="tag tB">B</span> <span class="nm" data-sp="B">Speaker B</span> · 0:35</div>
 <div class="cue"><b>屏幕</b> 方框先出现,然后所有连线一条条画出来;底部三句话(3NF、SCD2、审计表)。<br><b>操作</b> 手指顶部 dim_date → 中间四张事实表 → 底部维度表。</div>
-<div class="say">The relational model is a galaxy schema: four fact tables that share dimensions for date, state, industry and occupation, plus a sector dimension for the Indeed data. Each fact has a clear grain. For example, fact_layoff is one WARN notice, and fact_jolts is one industry in one month.<br><br>It is in third normal form, and occupation is a type-2 slowly changing dimension, so different releases of the AI index stay comparable. Audit tables record every pipeline run and every rejected row.</div>
+<div class="say">The relational model is a galaxy schema: four fact tables that share dimensions for date, state, industry and occupation. Each fact has a clear grain, for example one WARN notice, or one industry in one month.<br><br>It is in third normal form, and occupation is a type-2 slowly changing dimension, so releases of the AI index stay comparable. Audit tables log every run and every rejected row.</div>
 <div class="hand">"<span class="nm" data-sp="C">Speaker C</span> will explain why we also use a graph database." Press →.</div>
 </div>
 
 <!-- ================= 6 ================= -->
 <div class="slide C" data-sp="C">
 <h3>Slide 6 · Why a graph database</h3>
-<div class="meta"><span class="tag tC">C</span> <span class="nm" data-sp="C">Speaker C</span> · 0:50</div>
+<div class="meta"><span class="tag tC">C</span> <span class="nm" data-sp="C">Speaker C</span> · 0:45</div>
 <div class="cue"><b>屏幕</b> 左边那段 Cypher 查询会像打字一样一个字符一个字符出现(约 4.5 秒),下面三个数字从 0 数上去;右边是旋转的 3D 图,会自动轮流高亮一个职业。<br><b>操作</b> 等代码敲完再点右边图左上角的 <b>"Explore all 867 occupations"</b> 按钮,打开全屏真实图;讲完后按 <kbd>Esc</kbd> 关闭,再按 → 翻页。</div>
-<div class="say">Why a second database? Take the question: "which careers are one step from mine?" That means finding occupations that share many skills. In MySQL that is a many-to-many self-join with overlap math. In Neo4j it is one pattern.<br><br>Watch the query: it matches an occupation to its skills, then to other occupations that need the same skills, and ranks them by overlap. Our graph has 867 occupations, 33 skills and 4,353 links.<br><br>[click Explore] This is the real graph. Each dot is an occupation, colored by AI usage. If I click one, you see the skills it needs. The Career moves page in our app runs exactly this query live.</div>
+<div class="say">Why a second database? Take the question "which careers are one step from mine?" That means finding occupations that share skills. In MySQL it is a many-to-many self-join with overlap math; in Neo4j it is one pattern. Watch the query: match an occupation, its skills, the other occupations that need them, and rank by overlap. Our graph has 867 occupations, 33 skills and 4,353 links.<br><br>[click Explore] This is the real graph, each dot an occupation colored by AI usage. The Career moves page in our app runs this query live.</div>
 <div class="cue"><b>提醒</b> 小图是简化示意,全屏图才是真实数据;灰色的点是没有技能连线的职业(867 个中有 619 个有连线)。如果被问到,照实说。</div>
 <div class="hand">Press <kbd>Esc</kbd>, then →. "<span class="nm" data-sp="D">Speaker D</span> will cover the analytics."</div>
 </div>
@@ -145,9 +145,9 @@ ul{margin:6px 0 6px 22px;padding:0}
 <!-- ================= 7 ================= -->
 <div class="slide D" data-sp="D">
 <h3>Slide 7 · Analytics and one proven optimization</h3>
-<div class="meta"><span class="tag tD">D</span> <span class="nm" data-sp="D">Speaker D</span> · 0:55</div>
+<div class="meta"><span class="tag tD">D</span> <span class="nm" data-sp="D">Speaker D</span> · 0:45</div>
 <div class="cue"><b>屏幕</b> 左边四个查询及技术名称;右边两张柱图:耗时 9.1 → 3.9 ms,成本 1736 → 781,柱子会长出来。<br><b>操作</b> 说到数字时看着柱图,先说 "before" 再说 "after"。</div>
-<div class="say">For analytics we wrote four queries, each answering a business question: AI usage by occupation with a ranking window function; exposure versus postings with a CTE and NTILE; layoffs by state; and official JOLTS versus WARN by industry.<br><br>We optimized the layoff aggregation. The old index could not narrow a date range, so MySQL did a range scan with table lookups. We added a covering index that starts with the date. Server time dropped from 9.1 to 3.9 milliseconds, and optimizer cost from 1,736 to 781, reading the same 3,857 rows. The table is small, so the gain grows as daily loads add rows.</div>
+<div class="say">We wrote four queries, each answering a business question, using a ranking window function, a CTE with NTILE, and grouped aggregates.<br><br>We tuned the layoff aggregation: the old index could not narrow a date range, so we added a covering index that starts with the date. Server time fell from 9.1 to 3.9 milliseconds, and optimizer cost from 1,736 to 781, reading the same 3,857 rows. The table is small, so the gain grows as daily loads add rows.</div>
 <div class="hand">Press →.</div>
 </div>
 
@@ -156,14 +156,14 @@ ul{margin:6px 0 6px 22px;padding:0}
 <h3>Slide 8 · What the data shows</h3>
 <div class="meta"><span class="tag tD">D</span> <span class="nm" data-sp="D">Speaker D</span> · 0:40</div>
 <div class="cue"><b>屏幕</b> 两张真实截图弹出(Q2 散点图和表、Q3 条形图和表),图下各有一行数字;底部斜体一句话。<br><b>操作</b> 手指先 Q2 图下的 −39.3%,再 Q3 图下的 CA 74,116。</div>
-<div class="say">What does the data show? Grouping 31 sectors by AI exposure, the most exposed group has postings down 39.3 percent, against 24 percent for the least exposed. The correlation across sectors is minus 0.48. By state, California has the most affected employees, about 74,000, followed by Washington and Texas.<br><br>We treat both as patterns to explore, not proof. There are only 31 sectors, and big states naturally have more layoffs. Now let us see it live.</div>
+<div class="say">So what does the data show? The most AI-exposed sector group has postings down 39.3 percent, against 24 for the least exposed, with a correlation of minus 0.48 across 31 sectors. By state, California leads with about 74,000 affected employees, then Washington and Texas.<br><br>These are patterns to explore, not proof: only 31 sectors, and big states simply have more layoffs. Now, let us see it live.</div>
 <div class="hand">"<span class="nm" data-sp="C">Speaker C</span> will drive the demo." Hand over the keyboard. Press →.</div>
 </div>
 
 <!-- ================= 9 ================= -->
 <div class="slide C" data-sp="C">
 <h3>Slide 9 · Live demo</h3>
-<div class="meta"><span class="tag tC">C</span> <span class="nm" data-sp="C">Speaker C</span> · 1:00</div>
+<div class="meta"><span class="tag tC">C</span> <span class="nm" data-sp="C">Speaker C</span> · 0:55</div>
 <div class="cue"><b>屏幕</b> 一个网址(可点击)、六步清单、右边应用首页截图、"LIVE ON AWS"。<br><b>操作(按顺序)</b>
 <ol style="margin:6px 0 0 20px;padding:0">
 <li>点击幻灯片上的网址,在新标签页打开真实应用。</li>
@@ -175,62 +175,63 @@ ul{margin:6px 0 6px 22px;padding:0}
 <li><b>Data and sources</b>:数据新鲜度、数据目录、拒绝统计。</li>
 <li>回到幻灯片标签页,按 →。</li>
 </ol></div>
-<div class="say">This is the real application, running on AWS. Overview shows the headline numbers. Here is Q1: which occupations use AI the most. For Q2, I will change the comparison month in the sidebar, and you can see the page querying the database again; this is not a static export.<br><br>Layoffs by state shows where WARN notices concentrate. In Career moves I pick Data Scientists, and the list of neighboring careers comes from the Neo4j query we just saw. Finally, Data and sources shows how fresh each source is, the data catalog, and how many rows were rejected.</div>
+<div class="say">This is the real application, running on AWS. Overview shows the headline numbers, and Q1 ranks occupations by AI use. For Q2, I change the comparison month, and the page queries the database again, so this is not a static export.<br><br>Layoffs by state shows where notices concentrate. In Career moves I pick Data Scientists, and the neighboring careers come from the Neo4j query we just saw. Data and sources shows freshness, the catalog and rejected rows.</div>
 <div class="cue"><b>如果应用打不开 / 很慢</b> 立刻说 "the first request wakes the container" 并等 5 秒;仍然不行就切到备用屏幕录像。Career moves 报错时(Neo4j 休眠),跳过它,说 "Neo4j free tier pauses when idle",继续。</div>
-<div class="hand">Back to the slides tab. Press →.</div>
+<div class="hand">Back to the slides tab. "<span class="nm" data-sp="E">Speaker E</span> will show how it ships and runs." Press →.</div>
 </div>
 
 <!-- ================= 10 ================= -->
-<div class="slide C" data-sp="C">
+<div class="slide E" data-sp="E">
 <h3>Slide 10 · Container and CI/CD</h3>
-<div class="meta"><span class="tag tC">C</span> <span class="nm" data-sp="C">Speaker C</span> · 0:45</div>
+<div class="meta"><span class="tag tE">E</span> <span class="nm" data-sp="E">Speaker E</span> · 0:35</div>
 <div class="cue"><b>屏幕</b> 流程图 Push → Test → Build → Push → Deploy,红点跑过,最后一格放大;左下是 GitHub Actions 的两个绿色任务,右边是 ECS 服务运行截图,下面是镜像检查标签。<br><b>操作</b> 手指 test 和 deploy 两个绿色对勾,再指 ECS 截图的 Active / 1 running。</div>
-<div class="say">Every push to main triggers GitHub Actions. It runs the tests, builds an ARM64 Docker image, pushes it to ECR, then updates the ECS service and waits until it is healthy. Here you can see both jobs green: test took one minute seventeen, deploy about eight minutes.<br><br>The image runs as a non-root user, with pinned dependencies and a health check. And there are no AWS keys stored anywhere: GitHub signs in with a short-lived OIDC role. On the right, the ECS service shows one task running.</div>
+<div class="say">Every push to main triggers GitHub Actions: it runs the tests, builds an ARM64 Docker image, pushes it to ECR, then updates the ECS service and waits until it is healthy. Both jobs are green here.<br><br>The container runs as a non-root user with a health check, and no AWS keys are stored anywhere: GitHub signs in with a short-lived OIDC role.</div>
 <div class="hand">Press →.</div>
 </div>
 
 <!-- ================= 11 ================= -->
-<div class="slide C" data-sp="C">
+<div class="slide E" data-sp="E">
 <h3>Slide 11 · Under the hood: a real run</h3>
-<div class="meta"><span class="tag tC">C</span> <span class="nm" data-sp="C">Speaker C</span> · 0:35</div>
-<div class="cue"><b>屏幕</b> 深色终端,日志像打字一样出现(约 7 秒),右边三张卡片:exit 0、+596、1 day。<br><b>操作</b> 等日志打到 freshness 那一行再讲,手指那一行。</div>
-<div class="say">This is a real log from the daily job, running on Fargate. It downloads both WARN sources, checks freshness, and loads the data. The yellow line is the check that caught the frozen mirror: the newest notice is dated December first, so the source is healthy. The job loaded 59,009 rows, 596 of them new from the live source, and finished with exit code zero.</div>
-<div class="hand">"<span class="nm" data-sp="E">Speaker E</span> will cover operations and trade-offs." Press →.</div>
+<div class="meta"><span class="tag tE">E</span> <span class="nm" data-sp="E">Speaker E</span> · 0:10</div>
+<div class="cue"><b>屏幕</b> 深色终端,日志像打字一样出现(约 7 秒),右边三张卡片:exit 0、+596、1 day。<br><b>操作</b> 闪现页只有 10 秒:翻到这页就直接开口说,手指指 freshness 那一行,说完立刻按 →,不用等日志打完。</div>
+<div class="say">And here is a real run of the daily job: the freshness check passes, 59,009 rows loaded, 596 of them new from the live source, exit code zero.</div>
+<div class="hand">Press → right away; do not wait for the log to finish typing.</div>
 </div>
 
 <!-- ================= 12 ================= -->
 <div class="slide E" data-sp="E">
 <h3>Slide 12 · Observability, governance, cost</h3>
-<div class="meta"><span class="tag tE">E</span> <span class="nm" data-sp="E">Speaker E</span> · 0:45</div>
+<div class="meta"><span class="tag tE">E</span> <span class="nm" data-sp="E">Speaker E</span> · 0:25</div>
 <div class="cue"><b>屏幕</b> 左边 CloudWatch 仪表盘截图(6 个图表),右边表格(Alarms / Catalog / Access / Cost)逐行滑入,最后是清理命令。<br><b>操作</b> 手指仪表盘的 "Healthy app tasks" 和 "Refresh job" 两个图。</div>
-<div class="say">We know when something breaks. This CloudWatch dashboard shows requests, healthy tasks, response time and the refresh job. Eight alarms send email, including one for a stale data source. Our data catalog lists twelve datasets with owner, license, sensitivity, retention and PII handling.<br><br>For access, the app uses a read-only database user, the ETL job cannot change tables, and the database is private. Cost is about thirty dollars a month for the app plus fifteen to twenty for the database; these are estimates from published prices. And cleanup is one delete command per stack, written in our documentation.</div>
+<div class="say">We know when something breaks: this CloudWatch dashboard, and eight email alarms, including one for a stale data source. Twelve datasets are cataloged with owner, license and PII handling. The app uses a read-only database user. Cost is about thirty dollars a month plus fifteen to twenty for the database, estimated from published prices, and cleanup is one command per stack.</div>
 <div class="hand">Press →.</div>
 </div>
 
 <!-- ================= 13 ================= -->
 <div class="slide E" data-sp="E">
 <h3>Slide 13 · Trade-offs and limits</h3>
-<div class="meta"><span class="tag tE">E</span> <span class="nm" data-sp="E">Speaker E</span> · 0:45</div>
+<div class="meta"><span class="tag tE">E</span> <span class="nm" data-sp="E">Speaker E</span> · 0:30</div>
 <div class="cue"><b>屏幕</b> 左边白卡 "Why this design",右边深色卡 "Limits we state openly",每条依次出现;底部斜体 "Next"。<br><b>操作</b> 先讲左边两三条,再讲右边局限,语速放慢,直白。</div>
-<div class="say">A few design choices. We used Fargate instead of servers to patch, and run the refresh job inside the VPC so the database stays private. We use the graph only where it wins, and MySQL for aggregates. We chose Indeed over a paid source, and skipped a NAT gateway, which saves about thirty-two dollars a month.<br><br>And the limits, stated openly: Indeed has no entry-level split, so question two compares overall postings. WARN industries are matched by keywords, only about a third are mapped. Our occupation-to-sector mapping is heuristic, the site is HTTP only, and the free graph database pauses when idle. Next, we would add HTTPS, a better industry mapping, and an entry-level data source.</div>
+<div class="say">Our design choices: Fargate instead of servers, the graph only where it wins, and no NAT gateway, which saves about thirty-two dollars a month.<br><br>And the limits, stated openly: Indeed has no entry-level split, only about a third of WARN industries are mapped, the site is HTTP only, and the free graph database pauses when idle. Next, we would add HTTPS, a better industry mapping, and an entry-level source.</div>
 <div class="hand">Press →.</div>
 </div>
 
 <!-- ================= 14 ================= -->
 <div class="slide E" data-sp="E">
 <h3>Slide 14 · Questions</h3>
-<div class="meta"><span class="tag tE">E</span> <span class="nm" data-sp="E">Speaker E</span> · 0:15</div>
+<div class="meta"><span class="tag tE">E</span> <span class="nm" data-sp="E">Speaker E</span> · 0:10</div>
 <div class="cue"><b>屏幕</b> 深色背景,大字 "Questions?",网址(可点击)和仓库地址。<br><b>操作</b> 说完直接面向观众等提问;所有人站到一起。</div>
-<div class="say">Thank you. The app is live at the address on the screen, and our code, diagrams and documentation are in the repository. We are happy to take questions.</div>
+<div class="say">Thank you. The app is live at the address on the screen, and our code and documentation are in the repository. We are happy to take questions.</div>
 </div>
 
 <h2>3. If you are running over time</h2>
 <ul>
-<li>Cut slide 8 (the findings) and mention the two numbers during the demo instead. Saves about 40 seconds.</li>
+<li>Skip slide 11 (the real log, 10 seconds) entirely. Saves about 10 seconds plus the transition.</li>
+<li>Cut slide 8 (the findings) and mention the two numbers in the demo instead. Saves about 40 seconds.</li>
 <li>Skip clicking "Explore all 867 occupations" on slide 6. Saves about 15 seconds.</li>
-<li>Skip slide 11 (the real log). Saves about 35 seconds.</li>
+<li>On slide 13, say only the limits and the "Next" line. Saves about 10 seconds.</li>
 </ul>
-<p class="sub">If you are well under time, speaker C can stay longer in the demo (Data and sources tab) and speaker E can open the backup slides (security, cost, data-quality rules).</p>
+<p class="sub">If you finish early, C can stay longer on the "Data and sources" tab in the demo. Backup slides (security, cost, data-quality rules) are for questions only.</p>
 
 <h2>4. Likely questions and short answers</h2>
 <table>
@@ -248,7 +249,7 @@ ul{margin:6px 0 6px 22px;padding:0}
 
 <h2>5. Pacing tips</h2>
 <ul>
-<li>Speak about 135 words per minute. If a slide's animation is still running, keep talking, never wait in silence.</li>
+<li>Speak about 135 words per minute; each speaker has only about 90 seconds, so practice your part with a timer. If a slide's animation is still running, keep talking, never wait in silence.</li>
 <li>Do the handoff sentence out loud, then press →. The next speaker starts after the new slide appears.</li>
 <li>Read the script once aloud with a timer, as a team, then cut whatever runs over.</li>
 <li>Never say "caused by". Say "correlated with" or "associated with".</li>
