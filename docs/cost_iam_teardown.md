@@ -70,7 +70,7 @@ index is daily data but published weekly. BLS JOLTS is monthly.
 ## Teardown (after grading)
 
 ```bash
-aws s3 rm s3://careersignal-lake-318986392580 --recursive --region us-east-2        # bucket must be empty
+aws s3 rm s3://careersignal-lake-<ACCOUNT_ID> --recursive --region us-east-2        # bucket must be empty
 aws cloudformation delete-stack --stack-name careersignal-refresh --region us-east-2 # ECR (emptied on delete), cluster, roles, schedules, log group, SG rule
 aws ssm delete-parameters --names /careersignal/DB_PASSWORD /careersignal/BLS_API_KEY --region us-east-2
 # then the database itself:

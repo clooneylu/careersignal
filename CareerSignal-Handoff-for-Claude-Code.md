@@ -29,7 +29,7 @@ Planned architecture: scheduled Python ingestion → S3 or local bronze/silver p
 
 **AWS RDS** (region us-east-2, Ohio):
 - Instance `careersignal-db`, MySQL Community 8.4.11, `db.t4g.micro`, single-AZ, 20 GiB, public access Yes (development only), security group `careersignal-db-sg`, backups 1 day, encryption on, deletion protection off.
-- Endpoint: `careersignal-db.cxgioiemiwap.us-east-2.rds.amazonaws.com`, port 3306, database `careersignal`, master user `admin`.
+- Endpoint: `careersignal-db.xxxxxxxx.us-east-2.rds.amazonaws.com`, port 3306, database `careersignal`, master user `admin`.
 - Inbound rule allows only the user's current public IP (`/32`). **If connections time out, the IP changed. Update the security group rule.**
 - No teammate users yet (skipped on purpose). Planned: `team_dev` role with per-person users, and a read-only `app_ro` user for the app.
 
